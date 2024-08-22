@@ -1,0 +1,130 @@
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import axios from "axios";
+import axiosInstance, { configureAxios } from "../services/axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getAllCategory } from "./useCategorySlice";
+
+export interface UserState {
+	firstName: string;
+	lastName: string;
+	token: string;
+	email: string;
+	displayPicture: string;
+	status: "idle" | "loading" | "succeeded" | "failed";
+}
+
+const initialState: UserState = {
+	firstName: "",
+	lastName: "",
+	token: "",
+	email: "",
+	displayPicture: "",
+	status: "idle",
+};
+
+export const getUser = createAsyncThunk("user/getUser", async (_, thunkAPI) => {
+	try {
+		const response = await axiosInstance.get("user/get-details");
+		console.log(response.data);
+		thunkAPI.dispatch(getAllCategory());
+		return response.data;
+	} catch (error: any) {
+		return thunkAPI.rejectWithValue(error.response.data.message);
+	}
+});
+
+export const registerUser = createAsyncThunk(
+	"user/registerUser",
+	async (
+		userData: {
+			firstName: string;
+			lastName: string;
+			email: string;
+			password: string;
+		},
+		thunkAPI
+	) => {
+		try {
+			const response = await axiosInstance.post("/auth/register", userData);
+			return response.data; // Assuming the response returns user details including token
+		} catch (error: any) {
+			return thunkAPI.rejectWithValue(error.response.data.message);
+		}
+	}
+);
+
+export const loginUser = createAsyncThunk(
+	"user/loginUser",
+	async (data: { email: string; password: string }, thunkAPI) => {
+		try {
+			const response = await axiosInstance.post("/auth/login", data);
+			return response.data; // Assuming the response returns user details including token
+		} catch (error: any) {
+			console.log(error);
+			return thunkAPI.rejectWithValue(error.response.data.message);
+		}
+	}
+);
+
+const userSlice = createSlice({
+	name: "user",
+	initialState,
+	reducers: {
+		updateUser: (state, action) => {
+			state.firstName = action.payload.firstName;
+			state.lastName = action.payload.lastName;
+			state.token = action.payload.token;
+			state.email = action.payload.email;
+		},
+	},
+	extraReducers: (builder) => {
+		builder
+			.addCase(getUser.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(getUser.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				state.token = action.payload.token;
+				state.email = action.payload.email;
+				state.firstName = action.payload.firstName;
+				state.lastName = action.payload.lastName;
+				state.displayPicture = action.payload.displayPicture;
+			})
+			.addCase(getUser.rejected, (state, action) => {
+				state.status = "failed";
+			});
+
+		builder
+			.addCase(registerUser.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(registerUser.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				state.token = action.payload.token;
+
+				configureAxios(action.payload.token);
+				AsyncStorage.setItem("token", action.payload.token);
+			})
+			.addCase(registerUser.rejected, (state, action) => {
+				state.status = "failed";
+			});
+
+		builder
+			.addCase(loginUser.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(loginUser.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				state.token = action.payload.token;
+				AsyncStorage.setItem("token", action.payload.token);
+				configureAxios(action.payload.token);
+			})
+			.addCase(loginUser.rejected, (state, action) => {
+				state.status = "failed";
+			});
+	},
+});
+
+export const { updateUser } = userSlice.actions;
+
+export default userSlice.reducer;

@@ -1,0 +1,17 @@
+import { configureStore } from "@reduxjs/toolkit";
+import authReducer from "./reducers/useAuthSlice";
+import categoryReducer from "./reducers/useCategorySlice";
+import { configureAxios } from "./services/axios";
+import { getAuthToken } from "./services/tokenUtils";
+
+export const store = configureStore({
+	reducer: {
+		auth: authReducer,
+		category: categoryReducer,
+	},
+});
+
+// Infer the `RootState` and `AppDispatch` types from the store itself
+export type RootState = ReturnType<typeof store.getState>;
+// Inferred type: {posts: PostsState, comments: CommentsState, users: UsersState}
+export type AppDispatch = typeof store.dispatch;

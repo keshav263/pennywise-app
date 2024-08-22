@@ -1,0 +1,63 @@
+import { DefaultTheme, MD3DarkTheme } from "react-native-paper";
+
+export const lightTheme = {
+	...DefaultTheme,
+	colors: {
+		...DefaultTheme.colors,
+		primary: "#757AB6",
+		background: "#ffffff",
+		dark: "#181818",
+		greyTint: "#888",
+		lightGreyTint: "#d3d1d1",
+	},
+	fonts: {
+		bigTitle: { fontFamily: "Gilroy-Bold", fontSize: 42, letterSpacing: 0.3 },
+		bigTitleMedium: {
+			fontFamily: "Gilroy-Medium",
+			fontSize: 54,
+			letterSpacing: 0.3,
+		},
+		title: { fontFamily: "Gilroy-Bold", fontSize: 28 },
+		titleMedium: { fontFamily: "Gilroy-Medium", fontSize: 28 },
+		titleRegular: { fontFamily: "Gilroy-Regular", fontSize: 28 },
+		subtitleBold: { fontFamily: "Gilroy-Bold", fontSize: 18 },
+		smallTitleMedium: { fontFamily: "Gilroy-Medium", fontSize: 26 },
+		subtitleMedium: {
+			fontFamily: "Gilroy-Medium",
+			fontSize: 18,
+			letterSpacing: 0.2,
+		},
+		subtitle: {
+			fontFamily: "Gilroy-Regular",
+			fontSize: 18,
+			letterSpacing: 0.2,
+		},
+		bodyMedium: {
+			fontFamily: "Gilroy-Medium",
+			fontSize: 16,
+			letterSpacing: 0.2,
+		},
+		body: { fontFamily: "Gilroy-Light", fontSize: 16 },
+		bodyMedium: { fontFamily: "Gilroy-Medium", fontSize: 16 },
+		caption: { fontFamily: "Gilroy-Thin", fontSize: 14 },
+	},
+};
+
+export const darkTheme = {
+	...MD3DarkTheme,
+	colors: {
+		...MD3DarkTheme.colors,
+		primary: "#bb86fc",
+		background: "#000000",
+		text: "#ffffff",
+		lightGrey: "#ececec",
+		greyTint: "#D6D6D6",
+		// Add or override any other colors as needed
+	},
+	fonts: {
+		title: { fontFamily: "Gilroy-Bold", fontSize: 24 },
+		subtitle: { fontFamily: "Gilroy-Regular", fontSize: 20 },
+		body: { fontFamily: "Gilroy-Regular", fontSize: 16 },
+		caption: { fontFamily: "Gilroy-Thin", fontSize: 14 },
+	},
+};

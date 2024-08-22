@@ -1,59 +1,76 @@
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/components/useColorScheme';
-
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from 'expo-router';
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { PaperProvider } from "react-native-paper";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
+import "react-native-reanimated";
+import { ThemeProvider, useTheme } from "@/ThemeContext";
+import { View } from "react-native";
+export { ErrorBoundary } from "expo-router";
+import { store } from "./store";
+import { Provider } from "react-redux";
 
 export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(tabs)',
+	// Ensure that reloading on `/modal` keeps a back button present.
+	initialRouteName: "(tabs)",
 };
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-    ...FontAwesome.font,
-  });
+	const [loaded, error] = useFonts({
+		"Gilroy-Thin": require("../assets/fonts/Gilroy-Thin.ttf"),
+		"Gilroy-UltraLight": require("../assets/fonts/Gilroy-UltraLight.ttf"),
+		"Gilroy-Light": require("../assets/fonts/Gilroy-Light.ttf"),
+		"Gilroy-Regular": require("../assets/fonts/Gilroy-Regular.ttf"),
+		"Gilroy-Medium": require("../assets/fonts/Gilroy-Medium.ttf"),
+		"Gilroy-Bold": require("../assets/fonts/Gilroy-Bold.ttf"),
+		"Gilroy-ExtraBold": require("../assets/fonts/Gilroy-ExtraBold.ttf"),
+		...FontAwesome.font,
+	});
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
+	// Expo Router uses Error Boundaries to catch errors in the navigation tree.
+	useEffect(() => {
+		if (error) throw error;
+	}, [error]);
 
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
+	useEffect(() => {
+		if (loaded) {
+			SplashScreen.hideAsync();
+		}
+	}, [loaded]);
 
-  if (!loaded) {
-    return null;
-  }
+	if (!loaded) {
+		return null;
+	}
 
-  return <RootLayoutNav />;
+	return <RootLayoutNav />;
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+	return (
+		<ThemeProvider>
+			<ThemedApp />
+		</ThemeProvider>
+	);
+}
 
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
-  );
+function ThemedApp() {
+	const theme = useTheme();
+
+	return (
+		<Provider store={store}>
+			<PaperProvider theme={theme}>
+				<View style={{ flex: 1 }}>
+					<Stack
+						screenOptions={{
+							headerShown: false,
+						}}
+					></Stack>
+				</View>
+			</PaperProvider>
+		</Provider>
+	);
 }
