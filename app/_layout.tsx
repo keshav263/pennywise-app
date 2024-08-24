@@ -10,6 +10,8 @@ import { View } from "react-native";
 export { ErrorBoundary } from "expo-router";
 import { store } from "./store";
 import { Provider } from "react-redux";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 export const unstable_settings = {
 	// Ensure that reloading on `/modal` keeps a back button present.
@@ -63,13 +65,17 @@ function ThemedApp() {
 	return (
 		<Provider store={store}>
 			<PaperProvider theme={theme}>
-				<View style={{ flex: 1 }}>
-					<Stack
-						screenOptions={{
-							headerShown: false,
-						}}
-					></Stack>
-				</View>
+				<GestureHandlerRootView style={{ flex: 1 }}>
+					<BottomSheetModalProvider>
+						<View style={{ flex: 1 }}>
+							<Stack
+								screenOptions={{
+									headerShown: false,
+								}}
+							></Stack>
+						</View>
+					</BottomSheetModalProvider>
+				</GestureHandlerRootView>
 			</PaperProvider>
 		</Provider>
 	);

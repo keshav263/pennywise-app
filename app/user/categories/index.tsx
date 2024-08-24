@@ -6,7 +6,7 @@ import { useTheme } from "@/ThemeContext";
 import CategoryItem from "@/components/CategoryItem";
 import { useDispatch, useSelector } from "react-redux"; // Adjust import based on your store setup
 import { CategoryData, getAllCategory } from "@/app/reducers/useCategorySlice";
-import { RootState } from "@/app/store";
+import { AppDispatch, RootState } from "@/app/store";
 import { router } from "expo-router";
 import Header from "@/components/Header";
 
@@ -15,7 +15,7 @@ const Categories = () => {
 	const categories = useSelector(
 		(state: RootState) => state.category.categories
 	);
-	const dispatch = useDispatch();
+	const dispatch = useDispatch<AppDispatch>();
 
 	console.log(categories);
 

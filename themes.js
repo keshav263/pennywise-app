@@ -22,6 +22,8 @@ export const lightTheme = {
 		titleRegular: { fontFamily: "Gilroy-Regular", fontSize: 28 },
 		subtitleBold: { fontFamily: "Gilroy-Bold", fontSize: 18 },
 		smallTitleMedium: { fontFamily: "Gilroy-Medium", fontSize: 26 },
+		smallTitleRegular: { fontFamily: "Gilroy-Regular", fontSize: 26 },
+		h4Regular: { fontFamily: "Gilroy-Regular", fontSize: 22 },
 		subtitleMedium: {
 			fontFamily: "Gilroy-Medium",
 			fontSize: 18,
@@ -40,6 +42,10 @@ export const lightTheme = {
 		body: { fontFamily: "Gilroy-Light", fontSize: 16 },
 		bodyMedium: { fontFamily: "Gilroy-Medium", fontSize: 16 },
 		caption: { fontFamily: "Gilroy-Thin", fontSize: 14 },
+		captionMedium: { fontFamily: "Gilroy-Medium", fontSize: 14 },
+		captionRegular: { fontFamily: "Gilroy-Regular", fontSize: 14 },
+		tinyRegular: { fontFamily: "Gilroy-Regular", fontSize: 12 },
+		tinyMedium: { fontFamily: "Gilroy-Medium", fontSize: 12 },
 	},
 };
 
