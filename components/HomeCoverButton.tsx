@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/ThemeContext";
@@ -22,7 +22,7 @@ export default function HomeCoverButton(props: ButtonProps) {
 	const iconName = iconMap[props.title] || "help-circle-outline";
 
 	return (
-		<View style={{ width: 70, gap: 10 }}>
+		<TouchableOpacity onPress={props.onPress} style={{ width: 70, gap: 10 }}>
 			<BlurView
 				intensity={5} // Adjust the blur intensity as needed
 				tint="dark" // "light", "dark", or "default"
@@ -52,6 +52,6 @@ export default function HomeCoverButton(props: ButtonProps) {
 			>
 				{props.title}
 			</Text>
-		</View>
+		</TouchableOpacity>
 	);
 }

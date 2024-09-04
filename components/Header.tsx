@@ -26,7 +26,13 @@ export default function Header(props: data) {
 		>
 			<View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
 				<AntDesign
-					onPress={() => props.route || router.back()}
+					onPress={() => {
+						if (props.route) {
+							router.replace(props.route);
+						} else {
+							router.back();
+						}
+					}}
 					name="arrowleft"
 					size={24}
 					color="black"

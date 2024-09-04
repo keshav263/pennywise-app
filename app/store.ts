@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./reducers/useAuthSlice";
 import categoryReducer from "./reducers/useCategorySlice";
 import accountReducer from "./reducers/useAccountSlice";
+import expenseReducer from "./reducers/useExpenseSlice";
 import { configureAxios } from "./services/axios";
 import { getAuthToken } from "./services/tokenUtils";
 
@@ -10,6 +11,7 @@ export const store = configureStore({
 		auth: authReducer,
 		category: categoryReducer,
 		account: accountReducer,
+		expense: expenseReducer,
 	},
 });
 

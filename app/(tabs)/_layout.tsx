@@ -3,6 +3,8 @@ import { Tabs } from "expo-router";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useTheme } from "@/ThemeContext";
+import { StyleSheet, View } from "react-native";
+import { lightTheme } from "@/themes";
 export default function TabLayout() {
 	const { theme } = useTheme();
 	return (
@@ -31,6 +33,22 @@ export default function TabLayout() {
 				}}
 			/>
 			<Tabs.Screen
+				name="txn"
+				options={{
+					tabBarIcon: () => (
+						<View style={styles.plusIconContainer}>
+							<AntDesign name="plus" size={28} color="#fff" />
+						</View>
+					),
+
+					tabBarLabel: () => null,
+					tabBarStyle: {
+						display: "none",
+					},
+					href: "/transaction/add",
+				}}
+			/>
+			<Tabs.Screen
 				name="account"
 				options={{
 					title: "Account",
@@ -51,3 +69,21 @@ export default function TabLayout() {
 		</Tabs>
 	);
 }
+
+const styles = StyleSheet.create({
+	plusIconContainer: {
+		position: "absolute",
+		bottom: 10, // Adjust the height above the tab bar
+		height: 60,
+		width: 60,
+		borderRadius: 30, // Fully rounded
+		backgroundColor: lightTheme.colors.primary, // Red background: ;
+		justifyContent: "center",
+		alignItems: "center",
+		elevation: 5, // Optional: Adds shadow to give a floating effect on Android
+		shadowColor: "#000", // Shadow color for iOS
+		shadowOffset: { width: 0, height: 2 }, // Shadow offset for iOS
+		shadowOpacity: 0.3, // Shadow opacity for iOS
+		shadowRadius: 4, // Shadow radius for iOS
+	},
+});

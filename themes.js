@@ -6,6 +6,7 @@ export const lightTheme = {
 		...DefaultTheme.colors,
 		primary: "#757AB6",
 		background: "#ffffff",
+		lightBackground: "#f3f5f7",
 		dark: "#181818",
 		greyTint: "#888",
 		lightGreyTint: "#d3d1d1",
@@ -24,6 +25,7 @@ export const lightTheme = {
 		smallTitleMedium: { fontFamily: "Gilroy-Medium", fontSize: 26 },
 		smallTitleRegular: { fontFamily: "Gilroy-Regular", fontSize: 26 },
 		h4Regular: { fontFamily: "Gilroy-Regular", fontSize: 22 },
+		h5Regular: { fontFamily: "Gilroy-Regular", fontSize: 20 },
 		subtitleMedium: {
 			fontFamily: "Gilroy-Medium",
 			fontSize: 18,

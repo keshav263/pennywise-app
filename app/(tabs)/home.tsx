@@ -6,6 +6,7 @@ import { useTheme } from "@/ThemeContext";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import HomeCoverButton from "@/components/HomeCoverButton";
+import { Href, router } from "expo-router";
 
 export default function Home() {
 	const { theme } = useTheme();
@@ -79,7 +80,12 @@ export default function Home() {
 							justifyContent: "space-between",
 						}}
 					>
-						<HomeCoverButton title="Expenses" />
+						<HomeCoverButton
+							title="Expenses"
+							onPress={() => {
+								router.push("/expenses" as Href);
+							}}
+						/>
 						<HomeCoverButton title="Incomes" />
 						<HomeCoverButton title="Budgets" />
 						<HomeCoverButton title="More" />
