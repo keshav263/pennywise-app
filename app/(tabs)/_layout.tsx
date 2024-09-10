@@ -45,7 +45,6 @@ export default function TabLayout() {
 					tabBarStyle: {
 						display: "none",
 					},
-					href: "/transaction/add",
 				}}
 			/>
 			<Tabs.Screen

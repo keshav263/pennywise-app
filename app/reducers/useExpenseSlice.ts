@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { AccountData } from "./useAccountSlice";
 import { CategoryData } from "./useCategorySlice";
 import axiosInstance from "../services/axios";
+import { updateBalance } from "./useUserSlice";
 
 export interface TransactionData {
 	id: string;
@@ -15,6 +16,7 @@ export interface TransactionData {
 const initialState = {
 	expenses: [] as TransactionData[],
 	status: "idle" as "idle" | "loading" | "succeeded" | "failed",
+	isExpensesFetched: false,
 };
 
 export const createExpense = createAsyncThunk(
@@ -26,10 +28,11 @@ export const createExpense = createAsyncThunk(
 			amount: string;
 			date: string;
 		},
-		{ rejectWithValue }
+		{ rejectWithValue, dispatch }
 	) => {
 		try {
 			const response = await axiosInstance.post("/expense", data);
+			dispatch(updateBalance(-response.data.amount));
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -41,10 +44,17 @@ export const createExpense = createAsyncThunk(
 
 export const getAllExpense = createAsyncThunk(
 	"expense/getAllExpense",
-	async (_, { rejectWithValue }) => {
+	async (_, { rejectWithValue, dispatch }) => {
 		try {
 			const response = await axiosInstance.get("/expense");
+			const totalExpenses = response.data.reduce(
+				(acc: number, expense: TransactionData) => acc + expense.amount,
+				0
+			);
 
+			console.log({ totalExpenses });
+			// Update the user's balance based on the total expenses
+			dispatch(updateBalance(-totalExpenses));
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -64,10 +74,20 @@ export const editExpense = createAsyncThunk(
 			amount: string;
 			date: string;
 		},
-		{ rejectWithValue }
+		{ rejectWithValue, dispatch, getState }
 	) => {
 		try {
+			const { expenses } = (
+				getState() as { expense: { expenses: TransactionData[] } }
+			).expense;
+			const oldExpense = expenses.find((expense) => expense.id === data.id);
+
+			if (!oldExpense) {
+				return rejectWithValue("Old expense not found");
+			}
+			const oldAmount = oldExpense.amount;
 			const response = await axiosInstance.put(`/expense/${data.id}`, data);
+			dispatch(updateBalance(parseInt(oldAmount) - response.data.amount));
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -116,6 +136,7 @@ const expenseSlice = createSlice({
 			.addCase(getAllExpense.fulfilled, (state, action) => {
 				state.status = "succeeded";
 				state.expenses = action.payload; // Assuming the API response directly returns the category data
+				state.isExpensesFetched = true;
 			})
 			.addCase(getAllExpense.rejected, (state) => {
 				state.status = "failed";

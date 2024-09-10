@@ -13,6 +13,7 @@ export interface CategoryData {
 const initialState = {
 	categories: [] as CategoryData[],
 	status: "idle" as "idle" | "loading" | "succeeded" | "failed",
+	isCategoriesFetched: false,
 };
 
 export const getAllCategory = createAsyncThunk(
@@ -114,7 +115,8 @@ const categorySlice = createSlice({
 			})
 			.addCase(getAllCategory.fulfilled, (state, action) => {
 				state.status = "succeeded";
-				state.categories = action.payload.allCategories; // Assuming the API response directly returns the category data
+				state.categories = action.payload.allCategories;
+				state.isCategoriesFetched = true;
 			})
 			.addCase(getAllCategory.rejected, (state) => {
 				state.status = "failed";

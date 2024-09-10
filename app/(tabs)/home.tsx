@@ -1,17 +1,85 @@
-import { View, Text, Image, ImageBackground } from "react-native";
-import React from "react";
-import { useSelector } from "react-redux";
-import { RootState } from "@/app/store";
+import {
+	View,
+	Text,
+	Image,
+	ImageBackground,
+	FlatList,
+	ActivityIndicator,
+} from "react-native";
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store";
 import { useTheme } from "@/ThemeContext";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
+import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import HomeCoverButton from "@/components/HomeCoverButton";
 import { Href, router } from "expo-router";
+import { getLighterColor } from "../services/utils";
+import { getAllExpense } from "../reducers/useExpenseSlice";
+import { getAllIncome } from "../reducers/useIncomeSlice";
+import { getAllAccounts } from "../reducers/useAccountSlice";
+import { getAllCategory } from "../reducers/useCategorySlice";
 
 export default function Home() {
 	const { theme } = useTheme();
 	// Extracting the name from the Redux store
 	const { firstName } = useSelector((state: RootState) => state.auth);
+	const { balance } = useSelector((state: RootState) => state.user);
+	const {
+		expenses,
+		status: es,
+		isExpensesFetched,
+	} = useSelector((state: RootState) => state.expense);
+	const { status: is, isIncomesFetched } = useSelector(
+		(state: RootState) => state.income
+	);
+
+	const { status: as, isAccountsFetched } = useSelector(
+		(state: RootState) => state.account
+	);
+	const { status: cs, isCategoriesFetched } = useSelector(
+		(state: RootState) => state.category
+	);
+	const dispatch = useDispatch<AppDispatch>();
+
+	useEffect(() => {
+		if (!isExpensesFetched) {
+			dispatch(getAllExpense());
+		}
+
+		if (!isIncomesFetched) {
+			dispatch(getAllIncome());
+		}
+
+		if (!isAccountsFetched) {
+			dispatch(getAllAccounts());
+		}
+
+		if (!isCategoriesFetched) {
+			dispatch(getAllCategory());
+		}
+	}, [
+		dispatch,
+		isExpensesFetched,
+		isIncomesFetched,
+		isAccountsFetched,
+		isCategoriesFetched,
+	]);
+
+	if (
+		es === "loading" ||
+		is === "loading" ||
+		as === "loading" ||
+		cs === "loading"
+	) {
+		return (
+			<SafeAreaView
+				style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+			>
+				<ActivityIndicator size="large" color={theme.colors.primary} />
+			</SafeAreaView>
+		);
+	}
 
 	return (
 		<ImageBackground
@@ -19,7 +87,7 @@ export default function Home() {
 			style={{ flex: 1 }}
 			resizeMode="cover"
 		>
-			<SafeAreaView>
+			<SafeAreaView style={{}}>
 				<View style={{ paddingHorizontal: 16 }}>
 					<View
 						style={{
@@ -70,7 +138,11 @@ export default function Home() {
 							Balance
 						</Text>
 						<Text style={[theme.fonts.bigTitleMedium, { color: "#fff" }]}>
-							₹ 12,824
+							{new Intl.NumberFormat("en-IN", {
+								style: "currency",
+								currency: "INR",
+								maximumFractionDigits: 0,
+							}).format(balance)}
 						</Text>
 					</View>
 					<View
@@ -86,7 +158,12 @@ export default function Home() {
 								router.push("/expenses" as Href);
 							}}
 						/>
-						<HomeCoverButton title="Incomes" />
+						<HomeCoverButton
+							title="Incomes"
+							onPress={() => {
+								router.push("/incomes" as Href);
+							}}
+						/>
 						<HomeCoverButton title="Budgets" />
 						<HomeCoverButton title="More" />
 					</View>
@@ -98,17 +175,91 @@ export default function Home() {
 						paddingHorizontal: 16,
 						paddingVertical: 36,
 						width: "100%",
-						height: "100%",
 						borderTopLeftRadius: 30,
 						borderTopRightRadius: 30,
+						gap: 18,
 					}}
 				>
-					<Text
-						style={[theme.fonts.smallTitleMedium, { color: theme.colors.dark }]}
+					<View
+						style={{
+							flexDirection: "row",
+							alignItems: "center",
+							justifyContent: "space-between",
+						}}
 					>
-						Expenses
-					</Text>
+						<Text
+							style={[
+								theme.fonts.smallTitleMedium,
+								{ color: theme.colors.dark },
+							]}
+						>
+							Expenses
+						</Text>
+						<Text
+							onPress={() => {
+								router.push("/expenses");
+							}}
+							style={[
+								theme.fonts.subtitleMedium,
+								{ color: theme.colors.primary },
+							]}
+						>
+							See all
+						</Text>
+					</View>
+					<FlatList
+						data={expenses}
+						horizontal
+						renderItem={({ item }) => {
+							return (
+								<View
+									style={{
+										padding: 16,
+										paddingRight: 44,
+										flexDirection: "column",
+										gap: 12,
+										borderWidth: 1,
+										borderColor: theme.colors.lightGreyTint,
+										borderRadius: 24,
+									}}
+								>
+									<View
+										style={{
+											backgroundColor: getLighterColor(item.category.color, 60),
+											width: 80,
+											height: 80,
+											borderRadius: 20,
+											alignItems: "center",
+											justifyContent: "center",
+										}}
+									>
+										<FontAwesome
+											name={item.category.icon}
+											color={item.category.color}
+											size={35}
+										/>
+									</View>
+									<Text
+										style={[theme.fonts.body, { color: theme.colors.greyTint }]}
+									>
+										{item.category.name}
+									</Text>
+									<Text
+										style={[theme.fonts.h4Medium, { color: theme.colors.dark }]}
+									>
+										{new Intl.NumberFormat("en-IN", {
+											style: "currency",
+											currency: "INR",
+										}).format(item.amount)}
+									</Text>
+								</View>
+							);
+						}}
+					/>
 				</View>
+				<View
+					style={{ height: "100%", backgroundColor: theme.colors.background }}
+				/>
 			</SafeAreaView>
 		</ImageBackground>
 	);

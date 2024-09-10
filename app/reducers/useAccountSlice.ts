@@ -11,6 +11,7 @@ export interface AccountData {
 const initialState = {
 	accounts: [] as AccountData[],
 	status: "idle" as "idle" | "loading" | "succeeded" | "failed",
+	isAccountsFetched: false,
 };
 
 export const deleteAccount = createAsyncThunk(
@@ -131,7 +132,6 @@ const accountSlice = createSlice({
 			})
 			.addCase(deleteAccount.fulfilled, (state, action) => {
 				state.status = "succeeded";
-				const updatedAccount = action.payload.account; // Assuming the API response returns the updated category data
 				state.accounts = state.accounts.filter(
 					(account) => account.id !== action.payload
 				);
@@ -146,7 +146,8 @@ const accountSlice = createSlice({
 			})
 			.addCase(getAllAccounts.fulfilled, (state, action) => {
 				state.status = "succeeded";
-				state.accounts = action.payload.allAccounts; // Assuming the API response directly returns the category data
+				state.accounts = action.payload.allAccounts;
+				state.isAccountsFetched = true; // Assuming the API response directly returns the account data
 			})
 			.addCase(getAllAccounts.rejected, (state) => {
 				state.status = "failed";

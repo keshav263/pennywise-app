@@ -54,7 +54,12 @@ export default function PaymentMode({
 						}}
 					>
 						<Text style={[theme.fonts.subtitle]}>Select Payment Mode</Text>
-						<AntDesign name="close" size={20} color="black" />
+						<AntDesign
+							onPress={() => paymentModeRef.current?.close()}
+							name="close"
+							size={20}
+							color="black"
+						/>
 					</View>
 					<View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
 						<MaterialIcons name="account-balance" size={24} color={"blue"} />

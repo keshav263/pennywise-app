@@ -1,4 +1,4 @@
-import { View, Text } from "react-native";
+import { View, Text, FlatList } from "react-native";
 import React, { useEffect } from "react";
 import { ActivityIndicator } from "react-native-paper";
 import { useDispatch, useSelector } from "react-redux";
@@ -6,29 +6,23 @@ import { AppDispatch, RootState } from "../store";
 import { getAllExpense } from "../reducers/useExpenseSlice";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
+import Header from "@/components/Header";
+import ExpenseItem from "@/components/ExpenseItem";
 
 export default function index() {
-	const { theme } = useTheme();
-	const { accounts, status } = useSelector((state: RootState) => state.account);
-	const dispatch = useDispatch<AppDispatch>();
-
-	useEffect(() => {
-		dispatch(getAllExpense());
-	}, []);
-
-	if (status === "loading") {
-		return (
-			<SafeAreaView
-				style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-			>
-				<ActivityIndicator size="large" color={theme.colors.primary} />
-			</SafeAreaView>
-		);
-	}
+	const { expenses } = useSelector((state: RootState) => state.expense);
 
 	return (
-		<View>
-			<Text>index</Text>
-		</View>
+		<SafeAreaView style={{ paddingHorizontal: 16, flex: 1 }}>
+			<Header route={"/home"} text={"Expenses"} />
+			<FlatList
+				data={expenses}
+				style={{ marginTop: 20 }}
+				contentContainerStyle={{ gap: 10 }}
+				renderItem={({ item }) => {
+					return <ExpenseItem item={item} />;
+				}}
+			/>
+		</SafeAreaView>
 	);
 }

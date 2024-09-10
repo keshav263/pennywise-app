@@ -3,8 +3,8 @@ import authReducer from "./reducers/useAuthSlice";
 import categoryReducer from "./reducers/useCategorySlice";
 import accountReducer from "./reducers/useAccountSlice";
 import expenseReducer from "./reducers/useExpenseSlice";
-import { configureAxios } from "./services/axios";
-import { getAuthToken } from "./services/tokenUtils";
+import incomeReducer from "./reducers/useIncomeSlice";
+import userReducer from "./reducers/useUserSlice";
 
 export const store = configureStore({
 	reducer: {
@@ -12,6 +12,8 @@ export const store = configureStore({
 		category: categoryReducer,
 		account: accountReducer,
 		expense: expenseReducer,
+		income: incomeReducer,
+		user: userReducer,
 	},
 });
 

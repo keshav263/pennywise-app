@@ -25,6 +25,7 @@ export const lightTheme = {
 		smallTitleMedium: { fontFamily: "Gilroy-Medium", fontSize: 26 },
 		smallTitleRegular: { fontFamily: "Gilroy-Regular", fontSize: 26 },
 		h4Regular: { fontFamily: "Gilroy-Regular", fontSize: 22 },
+		h4Medium: { fontFamily: "Gilroy-Medium", fontSize: 22 },
 		h5Regular: { fontFamily: "Gilroy-Regular", fontSize: 20 },
 		subtitleMedium: {
 			fontFamily: "Gilroy-Medium",
