@@ -5,7 +5,7 @@ import { EvilIcons } from "@expo/vector-icons";
 
 interface AccountItemProps {
 	name: string;
-	balance: string;
+	balance: number;
 	onPress?: () => void; // Added optional onPress prop for item click event handler. Default is undefined.
 }
 

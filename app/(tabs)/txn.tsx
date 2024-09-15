@@ -6,7 +6,7 @@ import {
 	TouchableOpacity,
 	Alert,
 } from "react-native";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
 import { router, useLocalSearchParams } from "expo-router";
@@ -20,8 +20,10 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import {
 	createExpense,
+	deleteExpense,
 	editExpense,
 	TransactionData,
+	TransactionPopulatedData,
 } from "@/app/reducers/useExpenseSlice";
 import { useTheme } from "@/ThemeContext";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
@@ -31,31 +33,34 @@ import CategoryBottomSheet from "@/components/bottom-sheet/category";
 import PaymentModeBottomSheet from "@/components/bottom-sheet/paymentModeToggle";
 import { getLighterColor } from "@/app/services/utils";
 import { AppDispatch, RootState } from "@/app/store";
-import { createIncome, editIncome } from "../reducers/useIncomeSlice";
+import {
+	createIncome,
+	deleteIncome,
+	editIncome,
+} from "../reducers/useIncomeSlice";
+
 const index = () => {
-	const { transactionId = "add" } = useLocalSearchParams();
-	console.log({ transactionId });
+	const { transactionId, transactionType } = useLocalSearchParams();
+
 	const { theme } = useTheme();
 
 	const dispatch = useDispatch<AppDispatch>();
 	const { accounts } = useSelector((state: RootState) => state.account);
 	const { categories } = useSelector((state: RootState) => state.category);
 
+	const { expenses } = useSelector((state: RootState) => state.expense);
+	const { incomes } = useSelector((state: RootState) => state.income);
+
 	const [showDatePicker, setShowDatePicker] = useState(false);
 	const [showTimePicker, setShowTimePicker] = useState(false);
 	const categorySheetRef = useRef<BottomSheetModal>(null);
 	const paymentSheetRef = useRef<BottomSheetModal>(null);
 
-	const [data, setData] = useState<TransactionData>({
-		id: "",
+	const [data, setData] = useState<TransactionPopulatedData>({
+		id: 0,
 		type: "EXPENSE",
-		account: accounts[0] || {
-			id: "",
-			name: "",
-			balance: "",
-			linkedPaymentModes: [],
-		},
-		amount: "",
+		account: accounts[0],
+		amount: 0,
 		date: new Date().toISOString(),
 		category: categories[0] || {
 			type: "",
@@ -66,6 +71,60 @@ const index = () => {
 			color: "",
 		},
 	});
+
+	useEffect(() => {
+		if (transactionId) {
+			console.log({ transactionId });
+			console.log({ transactionType });
+			if (transactionType === "INCOME") {
+				let income = incomes.find(
+					(i: TransactionData) => i.id === parseInt(transactionId)
+				);
+				console.log({ income });
+				if (income) {
+					const account =
+						accounts.find((acc) => acc.id === income.account) || accounts[0];
+
+					setData({
+						...income,
+						account: account,
+					});
+				}
+			}
+
+			if (transactionType === "EXPENSE") {
+				const expense = expenses.find(
+					(e: TransactionData) => e.id === parseInt(transactionId)
+				);
+				console.log({ expense });
+				if (expense) {
+					const account =
+						accounts.find((acc) => acc.id === expense.account) || accounts[0];
+
+					setData({
+						...expense,
+						account: account,
+					});
+				}
+			}
+		} else {
+			setData({
+				id: 0,
+				type: "EXPENSE",
+				account: accounts[0],
+				amount: 0,
+				date: new Date().toISOString(),
+				category: categories[0] || {
+					type: "",
+					id: "",
+					name: "",
+					description: "",
+					icon: "",
+					color: "",
+				},
+			});
+		}
+	}, [transactionId]);
 
 	const onChangeDate = (selectedDate: Date | undefined) => {
 		setShowDatePicker(false);
@@ -189,73 +248,146 @@ const index = () => {
 		}
 	};
 
+	const handleDelete = async () => {
+		try {
+			if (data.type === "EXPENSE") {
+				const action = await dispatch(deleteExpense({ id: data.id }));
+
+				if (action.type.endsWith("fulfilled")) {
+					Alert.alert("Success", "Expense deleted successfully.");
+					router.replace("/user"); // Redirect or navigate back
+				} else {
+					const errorMessage = action.payload as string;
+					Alert.alert("Error", errorMessage || "Unable to delete expense.");
+				}
+			} else if (data.type === "INCOME") {
+				const action = await dispatch(deleteIncome({ id: data.id }));
+
+				if (action.type.endsWith("fulfilled")) {
+					Alert.alert("Success", "Income deleted successfully.");
+					router.replace("/user"); // Redirect or navigate back
+				} else {
+					const errorMessage = action.payload as string;
+					Alert.alert("Error", errorMessage || "Unable to delete income.");
+				}
+			}
+		} catch (error) {
+			Alert.alert("Error", "Something went wrong. Please try again.");
+		}
+	};
+
 	return (
 		<SafeAreaView style={{ paddingHorizontal: 16, flex: 1 }}>
 			<Header
 				route={"/home"}
-				text={transactionId === "add" ? "Add transaction" : "Edit transaction"}
+				text={transactionId ? "Edit transaction" : "Add transaction"}
+				{...(transactionId && {
+					extremeRightIcon: "delete",
+					onPressExtremeRight: handleDelete,
+				})}
 			/>
 
-			<View
-				style={{
-					flexDirection: "row",
-					alignItems: "center",
-					marginVertical: 24,
-					marginBottom: 16,
-					borderRadius: 8,
-					overflow: "hidden",
-				}}
-			>
-				<TouchableOpacity
-					style={{
-						width: "50%",
-						alignItems: "center",
-						justifyContent: "center",
-						backgroundColor:
-							data.type === "EXPENSE"
-								? theme.colors.primary
-								: getLighterColor(theme.colors.primary, 18),
-						padding: 8,
-					}}
-					onPress={() => {
-						setData((prevData) => ({ ...prevData, type: "EXPENSE" }));
-					}}
-				>
-					<Text
-						style={[theme.fonts.bodyMedium, { color: theme.colors.background }]}
-					>
-						Expense
-					</Text>
-				</TouchableOpacity>
+			{transactionId ? (
+				// If transactionId is present, just show the current type
 				<View
 					style={{
-						height: "100%",
-						backgroundColor: theme.colors.background,
-						width: 0.5,
-					}}
-				/>
-				<TouchableOpacity
-					style={{
-						width: "50%",
+						flexDirection: "row",
 						alignItems: "center",
-						justifyContent: "center",
-						backgroundColor:
-							data.type === "INCOME"
-								? theme.colors.primary
-								: getLighterColor(theme.colors.primary, 18),
-						padding: 8,
-					}}
-					onPress={() => {
-						setData((prevData) => ({ ...prevData, type: "INCOME" }));
+						marginVertical: 24,
+						marginBottom: 16,
+						borderRadius: 8,
+						overflow: "hidden",
 					}}
 				>
-					<Text
-						style={[theme.fonts.bodyMedium, { color: theme.colors.background }]}
+					<TouchableOpacity
+						style={{
+							width: "100%", // Full width for a single button
+							alignItems: "center",
+							justifyContent: "center",
+							backgroundColor: theme.colors.primary,
+							padding: 8,
+						}}
+						disabled // Disable the button as we don't want to allow changes
 					>
-						Income
-					</Text>
-				</TouchableOpacity>
-			</View>
+						<Text
+							style={[
+								theme.fonts.bodyMedium,
+								{ color: theme.colors.background },
+							]}
+						>
+							{data.type === "EXPENSE" ? "Expense" : "Income"}
+						</Text>
+					</TouchableOpacity>
+				</View>
+			) : (
+				// If transactionId is not present, show the option to switch between Expense and Income
+				<View
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+						marginVertical: 24,
+						marginBottom: 16,
+						borderRadius: 8,
+						overflow: "hidden",
+					}}
+				>
+					<TouchableOpacity
+						style={{
+							width: "50%",
+							alignItems: "center",
+							justifyContent: "center",
+							backgroundColor:
+								data.type === "EXPENSE"
+									? theme.colors.primary
+									: getLighterColor(theme.colors.primary, 18),
+							padding: 8,
+						}}
+						onPress={() => {
+							setData((prevData) => ({ ...prevData, type: "EXPENSE" }));
+						}}
+					>
+						<Text
+							style={[
+								theme.fonts.bodyMedium,
+								{ color: theme.colors.background },
+							]}
+						>
+							Expense
+						</Text>
+					</TouchableOpacity>
+					<View
+						style={{
+							height: "100%",
+							backgroundColor: theme.colors.background,
+							width: 0.5,
+						}}
+					/>
+					<TouchableOpacity
+						style={{
+							width: "50%",
+							alignItems: "center",
+							justifyContent: "center",
+							backgroundColor:
+								data.type === "INCOME"
+									? theme.colors.primary
+									: getLighterColor(theme.colors.primary, 18),
+							padding: 8,
+						}}
+						onPress={() => {
+							setData((prevData) => ({ ...prevData, type: "INCOME" }));
+						}}
+					>
+						<Text
+							style={[
+								theme.fonts.bodyMedium,
+								{ color: theme.colors.background },
+							]}
+						>
+							Income
+						</Text>
+					</TouchableOpacity>
+				</View>
+			)}
 
 			<View
 				style={{
@@ -359,7 +491,7 @@ const index = () => {
 						<Text style={[theme.fonts.tinyRegular]}>Amount</Text>
 						<TextInput
 							placeholder="0"
-							value={data.amount}
+							value={data.amount.toString()}
 							onChangeText={(amount) => setData({ ...data, amount })}
 							style={{
 								// backgroundColor: "red",

@@ -6,12 +6,15 @@ import { router } from "expo-router";
 import { CategoryData } from "@/app/reducers/useCategorySlice";
 import { getLighterColor } from "@/app/services/utils";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { TransactionData } from "@/app/reducers/useExpenseSlice";
+import {
+	TransactionData,
+	TransactionPopulatedData,
+} from "@/app/reducers/useExpenseSlice";
 
 interface CategoryToggleItemData {
 	item: CategoryData;
 	onPress: (category: CategoryData) => void;
-	data: TransactionData;
+	data: TransactionPopulatedData;
 	bottomSheetModalRef: React.RefObject<BottomSheetModal>;
 }
 

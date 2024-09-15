@@ -14,3 +14,11 @@ export const getLighterColor = (hex: string, percent: number) => {
 		.slice(1)
 		.toUpperCase()}`;
 };
+
+export const formatBalance = (balance: number) => {
+	return new Intl.NumberFormat("en-IN", {
+		style: "currency",
+		currency: "INR",
+		maximumFractionDigits: 0,
+	}).format(balance);
+};

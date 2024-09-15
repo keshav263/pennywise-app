@@ -12,6 +12,7 @@ import { store } from "./store";
 import { Provider } from "react-redux";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { RootSiblingParent } from "react-native-root-siblings";
 
 export const unstable_settings = {
 	// Ensure that reloading on `/modal` keeps a back button present.
@@ -63,20 +64,22 @@ function ThemedApp() {
 	const theme = useTheme();
 
 	return (
-		<Provider store={store}>
-			<PaperProvider theme={theme}>
-				<GestureHandlerRootView style={{ flex: 1 }}>
-					<BottomSheetModalProvider>
-						<View style={{ flex: 1 }}>
-							<Stack
-								screenOptions={{
-									headerShown: false,
-								}}
-							></Stack>
-						</View>
-					</BottomSheetModalProvider>
-				</GestureHandlerRootView>
-			</PaperProvider>
-		</Provider>
+		<RootSiblingParent>
+			<Provider store={store}>
+				<PaperProvider theme={theme}>
+					<GestureHandlerRootView style={{ flex: 1 }}>
+						<BottomSheetModalProvider>
+							<View style={{ flex: 1 }}>
+								<Stack
+									screenOptions={{
+										headerShown: false,
+									}}
+								></Stack>
+							</View>
+						</BottomSheetModalProvider>
+					</GestureHandlerRootView>
+				</PaperProvider>
+			</Provider>
+		</RootSiblingParent>
 	);
 }

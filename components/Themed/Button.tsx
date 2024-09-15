@@ -7,7 +7,7 @@ interface ButtonProps {
 	text: string;
 	loading: boolean;
 	onPress?: () => void;
-	style: StyleProp<ViewStyle>;
+	style?: StyleProp<ViewStyle>;
 }
 
 export default function Button({

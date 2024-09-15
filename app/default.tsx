@@ -10,107 +10,72 @@ import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
 import Button from "@/components/Themed/Button";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { FontAwesome } from "@expo/vector-icons";
 
 export default function Index() {
 	const { theme } = useTheme();
 	return (
-		// <SafeAreaView style={{ flex: 1 }}>
-		<ImageBackground
-			source={require("@/assets/images/index-cover.jpg")}
-			style={{ flex: 1 }}
-			resizeMode="cover"
-		>
-			<LinearGradient
-				colors={["transparent", "#000"]}
-				style={StyleSheet.absoluteFillObject}
-			/>
-			<Text
-				style={[
-					theme.fonts.title,
-					{
-						textAlign: "center",
-						color: theme.colors.background,
-						marginTop: 64,
-					},
-				]}
+		<SafeAreaView style={{ flex: 1, paddingHorizontal: 20, paddingTop: 20 }}>
+			<View
+				style={{
+					flexDirection: "row",
+					justifyContent: "space-between",
+					alignItems: "center",
+				}}
 			>
-				PennyWise
-			</Text>
-			<View style={styles.contentContainer}>
-				<View style={styles.textContainer}>
-					<Text style={[theme.fonts.title, styles.text]}>Financially free</Text>
-					<Text style={[theme.fonts.title, styles.text]}>
-						at your fingertips
-					</Text>
-				</View>
-				<Text
-					style={[
-						theme.fonts.subtitle,
-						styles.subtitle,
-						{ color: theme.colors.greyTint },
-					]}
-				>
-					Introducing cutting-edge banking app that offers easy access to
-					financial management
-				</Text>
-				<View
-					style={[
-						styles.buttonContainer,
-						{ backgroundColor: theme.colors.dark },
-					]}
-				>
-					<TouchableOpacity
-						style={[
-							styles.button,
-							{ backgroundColor: theme.colors.primary, borderRadius: 12 },
-						]}
-						onPress={() => {
-							router.push("/sign-up");
-						}}
-					>
-						<Text
-							style={[theme.fonts.regular, { color: theme.colors.background }]}
-						>
-							Register
-						</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						style={styles.button}
-						onPress={() => {
-							router.push("/sign-in");
-						}}
-					>
-						<Text
-							style={[theme.fonts.regular, { color: theme.colors.background }]}
-						>
-							Sign in
-						</Text>
-					</TouchableOpacity>
-				</View>
+				<Text style={[theme.fonts.h1Medium]}>Pennywise</Text>
+				<FontAwesome
+					style={{
+						borderRadius: 24,
+						borderWidth: 1,
+						padding: 12,
+						borderColor: theme.colors.lightGreyTint,
+					}}
+					name="moon-o"
+					size={20}
+					color="black"
+				/>
 			</View>
-		</ImageBackground>
-		// </SafeAreaView>
+			<Image
+				source={require("@/assets/images/index-cover.png")}
+				style={{
+					height: "60%",
+					width: "100%",
+					borderRadius: 24,
+					marginVertical: 24,
+					objectFit: "cover",
+				}}
+			/>
+
+			<View style={styles.contentContainer}>
+				<View style={{ gap: 8 }}>
+					<Text style={[theme.fonts.h1Bold]}>Control</Text>
+					<Text style={[theme.fonts.h1Bold]}>your finances</Text>
+				</View>
+				<Text style={[styles.subtitle, { color: theme.colors.greyTint }]}>
+					Take control of your finances, one expense at a time
+				</Text>
+				<Button
+					text="Get Started"
+					onPress={() => {
+						router.push("/sign-up");
+					}}
+					loading={false}
+				></Button>
+			</View>
+		</SafeAreaView>
 	);
 }
 
 const styles = StyleSheet.create({
 	contentContainer: {
-		flex: 1,
-		justifyContent: "flex-end",
-		padding: 16,
 		marginBottom: 24,
-	},
-	textContainer: {
-		marginBottom: 24,
-	},
-	text: {
-		color: "#fff", // White text for better contrast
+		gap: 12,
 	},
 	subtitle: {
-		marginBottom: 24,
-		color: "#ccc", // Lighter grey tint
+		color: "#ccc",
+		fontSize: 16,
 	},
 	buttonContainer: {
 		flexDirection: "row",
@@ -119,8 +84,7 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 	},
 	button: {
-		width: "50%",
-		height: "100%",
+		width: "100%",
 		alignItems: "center",
 		justifyContent: "center",
 	},

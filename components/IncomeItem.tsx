@@ -1,18 +1,22 @@
-import { View, Text } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
 import { TransactionData } from "@/app/reducers/useExpenseSlice";
 import { AntDesign, FontAwesome } from "@expo/vector-icons";
 import { getLighterColor } from "@/app/services/utils";
 import { useTheme } from "@/ThemeContext";
 import { formatDistanceToNow } from "date-fns";
+import { useSelector } from "react-redux";
+import { RootState } from "@/app/store";
+import { router } from "expo-router";
 
 interface IncomeProps {
 	item: TransactionData;
 }
 
 export default function IncomeItem(props: IncomeProps) {
-	console.log(JSON.stringify(props.item, null, 2));
 	const { theme } = useTheme();
+
+	const { accounts } = useSelector((state: RootState) => state.account);
 
 	const formattedDate = formatDistanceToNow(new Date(props.item.date), {
 		addSuffix: true, // To add "ago"
@@ -24,7 +28,16 @@ export default function IncomeItem(props: IncomeProps) {
 	}).format(props.item.amount);
 
 	return (
-		<View
+		<TouchableOpacity
+			onPress={() => {
+				router.push({
+					pathname: "/(tabs)/txn",
+					params: {
+						transactionId: props.item.id,
+						transactionType: props.item.type,
+					},
+				});
+			}}
 			style={{
 				flexDirection: "row",
 				alignItems: "center",
@@ -66,7 +79,7 @@ export default function IncomeItem(props: IncomeProps) {
 							{ color: theme.colors.greyTint },
 						]}
 					>
-						{props.item.account.name}
+						{accounts.find((acc) => acc.id === props.item.account)?.name}
 					</Text>
 				</View>
 				<View
@@ -83,6 +96,6 @@ export default function IncomeItem(props: IncomeProps) {
 					</Text>
 				</View>
 			</View>
-		</View>
+		</TouchableOpacity>
 	);
 }

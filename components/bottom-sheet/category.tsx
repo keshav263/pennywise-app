@@ -20,13 +20,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store";
 import { router } from "expo-router";
 import CategoryToggleItem from "../CategoryToggleItem";
-import { TransactionData } from "@/app/reducers/useExpenseSlice";
+import {
+	TransactionData,
+	TransactionPopulatedData,
+} from "@/app/reducers/useExpenseSlice";
 import { CategoryData } from "@/app/reducers/useCategorySlice";
 
 interface BottomSheetProps {
 	bottomSheetModalRef: React.RefObject<BottomSheetModal>;
-	setData: (data: TransactionData) => void;
-	data: TransactionData;
+	setData: (data: TransactionPopulatedData) => void;
+	data: TransactionPopulatedData;
 }
 
 export default function Category(props: BottomSheetProps) {

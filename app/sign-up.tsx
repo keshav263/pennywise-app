@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useTheme } from "@/ThemeContext";
@@ -9,6 +9,7 @@ import { router } from "expo-router";
 import { AppDispatch, RootState } from "@/app/store";
 import { useDispatch, useSelector } from "react-redux";
 import { registerUser } from "./reducers/useAuthSlice";
+import Toast from "react-native-root-toast";
 
 export default function Signup() {
 	const { theme } = useTheme();
@@ -23,24 +24,46 @@ export default function Signup() {
 	const handleSignup = async () => {
 		// Basic validation
 		if (!firstName || !lastName || !email || !password) {
-			Alert.alert("Error", "Please enter all the details");
+			Toast.show("Please enter all the details", {});
 			return;
 		}
-		const action = await dispatch(
-			registerUser({ firstName, lastName, email, password })
-		);
-		console.log(JSON.stringify(action, null, 2));
-		console.log(JSON.stringify(registerUser.fulfilled), null, 2);
-		console.log(JSON.stringify(registerUser.rejected), null, 2);
-		if (registerUser.fulfilled.match(action)) {
-			Alert.alert("Success", "Account created successfully");
-		} else if (registerUser.rejected.match(action)) {
-			// Access the error message from action.payload
-			const errorMessage = action.payload as string;
-			Alert.alert("Error", errorMessage || "Something went wrong.");
-		} else {
-			// Fallback for unexpected cases
-			Alert.alert("Error", "An unexpected error occurred.");
+
+		try {
+			const action = await dispatch(
+				registerUser({ firstName, lastName, email, password })
+			);
+
+			if (registerUser.fulfilled.match(action)) {
+				Toast.show("Account created successfully", {
+					duration: Toast.durations.SHORT,
+					position: Toast.positions.TOP,
+					backgroundColor: "green",
+					textColor: "white",
+				});
+			} else if (registerUser.rejected.match(action)) {
+				console.log(action.payload);
+				// Access the error message from action.payload
+				const errorMessage = action.payload as string;
+				return Toast.show(errorMessage || "Something went wrong.", {
+					duration: Toast.durations.SHORT,
+					position: Toast.positions.BOTTOM,
+				});
+			} else {
+				// Fallback for unexpected cases
+				Toast.show("An unexpected error occurred.", {
+					duration: Toast.durations.SHORT,
+					position: Toast.positions.TOP,
+					backgroundColor: "red",
+					textColor: "white",
+				});
+			}
+		} catch (error) {
+			Toast.show("An unexpected error occurred.", {
+				duration: Toast.durations.SHORT,
+				position: Toast.positions.TOP,
+				backgroundColor: "red",
+				textColor: "white",
+			});
 		}
 	};
 
@@ -56,7 +79,7 @@ export default function Signup() {
 			>
 				<Pressable
 					onPress={() => {
-						router.back();
+						router.push("/default");
 					}}
 				>
 					<AntDesign name="back" size={24} color={theme.colors.primary} />

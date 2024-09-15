@@ -3,33 +3,52 @@ import React from "react";
 import { FontAwesome } from "@expo/vector-icons";
 import { useTheme } from "@/ThemeContext";
 import { Href, router } from "expo-router";
+import { useDispatch } from "react-redux";
+import { logout as logoutCategory } from "@/app/reducers/useCategorySlice";
+import { logout as logoutAuth } from "@/app/reducers/useAuthSlice";
+import { logout as logoutIncome } from "@/app/reducers/useIncomeSlice";
+import { logout as logoutExpense } from "@/app/reducers/useExpenseSlice";
+import { logout as logoutAccount } from "@/app/reducers/useAccountSlice";
+import { logout as logoutUser } from "@/app/reducers/useUserSlice";
 
 interface OptionData {
 	title: string;
-	route: Href; // Using Href type for routes
-	icon: keyof typeof FontAwesome.glyphMap; // FontAwesome icon name
+	route: Href;
+	icon: keyof typeof FontAwesome.glyphMap;
 }
 
 const options: OptionData[] = [
-	{ title: "Settings", route: "/settings" as Href, icon: "cogs" },
-	{ title: "Invite a Friend", route: "/invite" as Href, icon: "user-plus" },
-	{ title: "Rate App", route: "/rate" as Href, icon: "star" },
-	{ title: "FAQs", route: "/faqs" as Href, icon: "question-circle" },
-	{ title: "About App", route: "/about" as Href, icon: "info-circle" },
+	{ title: "Settings", route: "/settings", icon: "cogs" },
+	{ title: "Invite a Friend", route: "/invite", icon: "user-plus" },
+	{ title: "Rate App", route: "/rate", icon: "star" },
+	{ title: "FAQs", route: "/faqs", icon: "question-circle" },
+	{ title: "About App", route: "/about", icon: "info-circle" },
 ];
 
 export default function AllOptions() {
 	const { theme } = useTheme();
+	const dispatch = useDispatch();
 
 	const handlePress = (route: Href) => {
 		router.push(route);
+	};
+
+	const handleLogout = () => {
+		dispatch(logoutAuth());
+		dispatch(logoutCategory());
+		dispatch(logoutIncome());
+		dispatch(logoutExpense());
+		dispatch(logoutAccount());
+		dispatch(logoutUser());
+
+		router.replace("/sign-in");
 	};
 
 	return (
 		<View>
 			{options.map((option) => (
 				<TouchableOpacity
-					key={option.route as string} // Use route as the unique key
+					key={option.route as string}
 					onPress={() => handlePress(option.route)}
 					style={styles.optionButton}
 				>
@@ -44,6 +63,21 @@ export default function AllOptions() {
 					</Text>
 				</TouchableOpacity>
 			))}
+			<TouchableOpacity
+				key="logout"
+				onPress={handleLogout}
+				style={styles.optionButton}
+			>
+				<FontAwesome
+					name={"sign-out"}
+					size={24}
+					style={{ width: 28 }}
+					color={theme.colors.dark}
+				/>
+				<Text style={[theme.fonts.body, { color: theme.colors.text }]}>
+					Log out
+				</Text>
+			</TouchableOpacity>
 		</View>
 	);
 }

@@ -1,17 +1,14 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { AccountData } from "./useAccountSlice";
+import {
+	AccountData,
+	addTransaction,
+	deleteTransaction,
+	updateTransaction,
+} from "./useAccountSlice";
 import { CategoryData } from "./useCategorySlice";
 import axiosInstance from "../services/axios";
 import { updateBalance } from "./useUserSlice";
-
-export interface TransactionData {
-	id: string;
-	category: CategoryData;
-	account: AccountData;
-	amount: string;
-	date: string;
-	type: string;
-}
+import { TransactionData } from "./useExpenseSlice";
 
 const initialState = {
 	incomes: [] as TransactionData[],
@@ -19,20 +16,54 @@ const initialState = {
 	isIncomesFetched: false,
 };
 
+export const deleteIncome = createAsyncThunk(
+	"expense/deleteIncome",
+	async (
+		data: {
+			id: number;
+		},
+		{ rejectWithValue, dispatch, getState }
+	) => {
+		try {
+			const { incomes } = (
+				getState() as { income: { incomes: TransactionData[] } }
+			).income;
+			const incomeToDelete = incomes.find((income) => income.id === data.id);
+
+			if (!incomeToDelete) {
+				return rejectWithValue("Income not found");
+			}
+
+			// Make the API call to delete the income
+			const response = await axiosInstance.delete(`/income/${data.id}`);
+
+			// Dispatch the action to remove the transaction from the account balance
+			dispatch(deleteTransaction(incomeToDelete));
+
+			return data.id;
+		} catch (error: any) {
+			return rejectWithValue(
+				error.response?.data?.message || "Failed to delete income"
+			);
+		}
+	}
+);
+
 export const createIncome = createAsyncThunk(
 	"income/createIncome",
 	async (
 		data: {
 			categoryId: string;
-			accountId: string;
-			amount: string;
+			accountId: number;
+			amount: number;
 			date: string;
 		},
 		{ rejectWithValue, dispatch }
 	) => {
 		try {
 			const response = await axiosInstance.post("/income", data);
-			dispatch(updateBalance(response.data.amount));
+			dispatch(addTransaction(response.data));
+
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -53,8 +84,6 @@ export const getAllIncome = createAsyncThunk(
 			);
 
 			console.log({ totalIncomes });
-			// Update the user's balance based on the total incomes
-			dispatch(updateBalance(+totalIncomes));
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -68,10 +97,10 @@ export const editIncome = createAsyncThunk(
 	"income/editIncome",
 	async (
 		data: {
-			id: string;
+			id: number;
 			categoryId: string;
-			accountId: string;
-			amount: string;
+			accountId: number;
+			amount: number;
 			date: string;
 		},
 		{ rejectWithValue, dispatch, getState }
@@ -86,10 +115,13 @@ export const editIncome = createAsyncThunk(
 				return rejectWithValue("Old income not found");
 			}
 
-			const oldAmount = oldIncome.amount;
-
 			const response = await axiosInstance.put(`/income/${data.id}`, data);
-			dispatch(updateBalance(-parseInt(oldAmount) + response.data.amount));
+			dispatch(
+				updateTransaction({
+					oldTransaction: oldIncome,
+					newTransaction: response.data,
+				})
+			);
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -102,7 +134,11 @@ export const editIncome = createAsyncThunk(
 const incomeSlice = createSlice({
 	name: "income",
 	initialState,
-	reducers: {},
+	reducers: {
+		logout: (state) => {
+			state = initialState;
+		},
+	},
 	extraReducers: (builder) => {
 		builder
 			.addCase(createIncome.pending, (state) => {
@@ -143,7 +179,22 @@ const incomeSlice = createSlice({
 			.addCase(getAllIncome.rejected, (state) => {
 				state.status = "failed";
 			});
+
+		builder
+			.addCase(deleteIncome.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(deleteIncome.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				state.incomes = state.incomes.filter(
+					(income) => income.id !== action.payload
+				);
+			})
+			.addCase(deleteIncome.rejected, (state) => {
+				state.status = "failed";
+			});
 	},
 });
 
+export const { logout } = incomeSlice.actions;
 export default incomeSlice.reducer;

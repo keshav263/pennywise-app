@@ -16,9 +16,12 @@ const userSlice = createSlice({
 		updateBalance: (state, action: PayloadAction<number>) => {
 			state.balance += action.payload;
 		},
+		logout: (state) => {
+			state = initialState;
+		},
 	},
 	extraReducers: (builder) => {},
 });
 
-export const { updateBalance } = userSlice.actions;
+export const { updateBalance, logout } = userSlice.actions;
 export default userSlice.reducer;

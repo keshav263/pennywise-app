@@ -1,14 +1,28 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { AccountData } from "./useAccountSlice";
+import {
+	AccountData,
+	addTransaction,
+	deleteTransaction,
+	updateTransaction,
+} from "./useAccountSlice";
 import { CategoryData } from "./useCategorySlice";
 import axiosInstance from "../services/axios";
 import { updateBalance } from "./useUserSlice";
 
 export interface TransactionData {
-	id: string;
+	id: number;
+	category: CategoryData;
+	account: number;
+	amount: number;
+	date: string;
+	type: string;
+}
+
+export interface TransactionPopulatedData {
+	id: number;
 	category: CategoryData;
 	account: AccountData;
-	amount: string;
+	amount: number;
 	date: string;
 	type: string;
 }
@@ -18,6 +32,41 @@ const initialState = {
 	status: "idle" as "idle" | "loading" | "succeeded" | "failed",
 	isExpensesFetched: false,
 };
+
+export const deleteExpense = createAsyncThunk(
+	"expense/deleteExpense",
+	async (
+		data: {
+			id: number;
+		},
+		{ rejectWithValue, dispatch, getState }
+	) => {
+		try {
+			const { expenses } = (
+				getState() as { expense: { expenses: TransactionData[] } }
+			).expense;
+			const expenseToDelete = expenses.find(
+				(expense) => expense.id === data.id
+			);
+
+			if (!expenseToDelete) {
+				return rejectWithValue("Expense not found");
+			}
+
+			// Make the API call to delete the expense
+			const response = await axiosInstance.delete(`/expense/${data.id}`);
+
+			// Dispatch the action to remove the transaction from the account balance
+			dispatch(deleteTransaction(expenseToDelete));
+
+			return data.id;
+		} catch (error: any) {
+			return rejectWithValue(
+				error.response?.data?.message || "Failed to delete expense"
+			);
+		}
+	}
+);
 
 export const createExpense = createAsyncThunk(
 	"expense/createExpense",
@@ -32,7 +81,7 @@ export const createExpense = createAsyncThunk(
 	) => {
 		try {
 			const response = await axiosInstance.post("/expense", data);
-			dispatch(updateBalance(-response.data.amount));
+			dispatch(addTransaction(response.data));
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -47,14 +96,6 @@ export const getAllExpense = createAsyncThunk(
 	async (_, { rejectWithValue, dispatch }) => {
 		try {
 			const response = await axiosInstance.get("/expense");
-			const totalExpenses = response.data.reduce(
-				(acc: number, expense: TransactionData) => acc + expense.amount,
-				0
-			);
-
-			console.log({ totalExpenses });
-			// Update the user's balance based on the total expenses
-			dispatch(updateBalance(-totalExpenses));
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -68,10 +109,10 @@ export const editExpense = createAsyncThunk(
 	"expense/editExpense",
 	async (
 		data: {
-			id: string;
+			id: number;
 			categoryId: string;
-			accountId: string;
-			amount: string;
+			accountId: number;
+			amount: number;
 			date: string;
 		},
 		{ rejectWithValue, dispatch, getState }
@@ -85,9 +126,14 @@ export const editExpense = createAsyncThunk(
 			if (!oldExpense) {
 				return rejectWithValue("Old expense not found");
 			}
-			const oldAmount = oldExpense.amount;
 			const response = await axiosInstance.put(`/expense/${data.id}`, data);
-			dispatch(updateBalance(parseInt(oldAmount) - response.data.amount));
+
+			dispatch(
+				updateTransaction({
+					oldTransaction: oldExpense,
+					newTransaction: response.data,
+				})
+			);
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -100,7 +146,11 @@ export const editExpense = createAsyncThunk(
 const expenseSlice = createSlice({
 	name: "category",
 	initialState,
-	reducers: {},
+	reducers: {
+		logout: (state) => {
+			state = initialState;
+		},
+	},
 	extraReducers: (builder) => {
 		builder
 			.addCase(createExpense.pending, (state) => {
@@ -141,7 +191,22 @@ const expenseSlice = createSlice({
 			.addCase(getAllExpense.rejected, (state) => {
 				state.status = "failed";
 			});
+
+		builder
+			.addCase(deleteExpense.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(deleteExpense.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				state.expenses = state.expenses.filter(
+					(expense) => expense.id !== action.payload
+				);
+			})
+			.addCase(deleteExpense.rejected, (state) => {
+				state.status = "failed";
+			});
 	},
 });
 
+export const { logout } = expenseSlice.actions;
 export default expenseSlice.reducer;

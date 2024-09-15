@@ -5,14 +5,17 @@ import { AntDesign, MaterialIcons } from "@expo/vector-icons";
 import { Divider, RadioButton, TextInput } from "react-native-paper";
 import { useTheme } from "@/ThemeContext";
 import Button from "../Themed/Button";
-import { TransactionData } from "@/app/reducers/useExpenseSlice";
+import {
+	TransactionData,
+	TransactionPopulatedData,
+} from "@/app/reducers/useExpenseSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store";
 
 interface PaymentModeBottomSheetProps {
 	paymentModeRef: React.RefObject<BottomSheetModal>;
-	setData: (data: TransactionData) => void;
-	data: TransactionData;
+	setData: (data: TransactionPopulatedData) => void;
+	data: TransactionPopulatedData;
 }
 
 export default function PaymentMode({

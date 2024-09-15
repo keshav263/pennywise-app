@@ -1,9 +1,9 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { Tabs } from "expo-router";
+import { router, Tabs } from "expo-router";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useTheme } from "@/ThemeContext";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { lightTheme } from "@/themes";
 export default function TabLayout() {
 	const { theme } = useTheme();
@@ -36,17 +36,28 @@ export default function TabLayout() {
 				name="txn"
 				options={{
 					tabBarIcon: () => (
-						<View style={styles.plusIconContainer}>
+						<TouchableOpacity
+							onPress={() => {
+								router.push({
+									pathname: "/(tabs)/txn",
+									params: {
+										transactionId: "", // Set a specific transactionId
+										transactionType: "EXPENSE", // Set a specific transactionType
+									},
+								});
+							}}
+							style={styles.plusIconContainer}
+						>
 							<AntDesign name="plus" size={28} color="#fff" />
-						</View>
+						</TouchableOpacity>
 					),
-
 					tabBarLabel: () => null,
 					tabBarStyle: {
 						display: "none",
 					},
 				}}
 			/>
+
 			<Tabs.Screen
 				name="account"
 				options={{

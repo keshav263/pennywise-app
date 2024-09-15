@@ -1,10 +1,11 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import axiosInstance from "../services/axios";
+import { TransactionData } from "./useExpenseSlice";
 
 export interface AccountData {
-	id: string;
+	id: number;
 	name: string;
-	balance: string;
+	balance: number;
 	linkedPaymentModes: string[];
 }
 
@@ -97,7 +98,56 @@ export const getAllAccounts = createAsyncThunk(
 const accountSlice = createSlice({
 	name: "account",
 	initialState,
-	reducers: {},
+	reducers: {
+		setAccounts: (state, action: PayloadAction<AccountData[]>) => {
+			state.accounts = action.payload;
+		},
+		addTransaction: (state, action: PayloadAction<TransactionData>) => {
+			const { account, amount, type } = action.payload;
+			const acc = state.accounts.find((acc) => acc.id === account);
+			if (acc) {
+				acc.balance += type === "INCOME" ? amount : -amount;
+			}
+			console.log({ acc });
+		},
+		updateTransaction: (
+			state,
+			action: PayloadAction<{
+				oldTransaction: TransactionData;
+				newTransaction: TransactionData;
+			}>
+		) => {
+			const { oldTransaction, newTransaction } = action.payload;
+			const oldAccount = state.accounts.find(
+				(acc) => acc.id === oldTransaction.account
+			);
+			const newAccount = state.accounts.find(
+				(acc) => acc.id === newTransaction.account
+			);
+			if (oldAccount) {
+				oldAccount.balance -=
+					oldTransaction.type === "INCOME"
+						? oldTransaction.amount
+						: -oldTransaction.amount;
+			}
+			if (newAccount) {
+				newAccount.balance +=
+					newTransaction.type === "INCOME"
+						? newTransaction.amount
+						: -newTransaction.amount;
+			}
+		},
+		deleteTransaction: (state, action: PayloadAction<TransactionData>) => {
+			const { account, amount, type } = action.payload;
+			const acc = state.accounts.find((acc) => acc.id === account);
+			if (acc) {
+				acc.balance += type === "income" ? -amount : amount;
+			}
+		},
+		logout: (state) => {
+			state = initialState;
+		},
+	},
 	extraReducers: (builder) => {
 		builder
 			.addCase(createAccount.pending, (state) => {
@@ -155,4 +205,11 @@ const accountSlice = createSlice({
 	},
 });
 
+export const {
+	setAccounts,
+	addTransaction,
+	deleteTransaction,
+	updateTransaction,
+	logout,
+} = accountSlice.actions;
 export default accountSlice.reducer;

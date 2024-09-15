@@ -46,8 +46,10 @@ export const registerUser = createAsyncThunk(
 	) => {
 		try {
 			const response = await axiosInstance.post("/auth/register", userData);
+			console.log(response.data);
 			return response.data; // Assuming the response returns user details including token
 		} catch (error: any) {
+			console.log(error);
 			return thunkAPI.rejectWithValue(error.response.data.message);
 		}
 	}
@@ -75,6 +77,10 @@ const userSlice = createSlice({
 			state.lastName = action.payload.lastName;
 			state.token = action.payload.token;
 			state.email = action.payload.email;
+		},
+		logout: (state) => {
+			AsyncStorage.removeItem("token");
+			state = initialState;
 		},
 	},
 	extraReducers: (builder) => {
@@ -125,6 +131,6 @@ const userSlice = createSlice({
 	},
 });
 
-export const { updateUser } = userSlice.actions;
+export const { updateUser, logout } = userSlice.actions;
 
 export default userSlice.reducer;

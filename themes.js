@@ -18,6 +18,14 @@ export const lightTheme = {
 			fontSize: 54,
 			letterSpacing: 0.3,
 		},
+		h1Bold: {
+			fontFamily: "Gilroy-Bold",
+			fontSize: 32,
+		},
+		h1Medium: {
+			fontFamily: "Gilroy-Medium",
+			fontSize: 32,
+		},
 		title: { fontFamily: "Gilroy-Bold", fontSize: 28 },
 		titleMedium: { fontFamily: "Gilroy-Medium", fontSize: 28 },
 		titleRegular: { fontFamily: "Gilroy-Regular", fontSize: 28 },

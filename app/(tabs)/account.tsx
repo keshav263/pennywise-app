@@ -33,6 +33,7 @@ import { AppDispatch, RootState } from "../store";
 import { getAllAccounts } from "../reducers/useAccountSlice";
 import { ActivityIndicator } from "react-native-paper";
 import { Href, router } from "expo-router";
+import { formatBalance } from "../services/utils";
 
 export default function account() {
 	const { theme } = useTheme();
@@ -43,10 +44,6 @@ export default function account() {
 	// callbacks
 	const handlePresentModalPress = useCallback(() => {
 		bottomSheetModalRef.current?.present();
-	}, []);
-
-	useEffect(() => {
-		dispatch(getAllAccounts());
 	}, []);
 
 	if (status === "loading") {
@@ -102,19 +99,14 @@ export default function account() {
 					}}
 				>
 					<Text style={[theme.fonts.captionRegular]}>Available Balance</Text>
-					<Text style={[theme.fonts.h4Regular]}>2,000</Text>
-				</View>
-				<View
-					style={{
-						backgroundColor: theme.colors.background,
-						padding: 16,
-						borderRadius: 12,
-						width: "48%",
-						gap: 8,
-					}}
-				>
-					<Text style={[theme.fonts.captionRegular]}>Available Balance</Text>
-					<Text style={[theme.fonts.h4Regular]}>2,000</Text>
+					<Text style={[theme.fonts.h4Regular]}>
+						{formatBalance(
+							accounts.reduce(
+								(acc, curr) => acc + Number(curr.balance), // Convert balance to number
+								0 // Initial value is 0
+							)
+						)}
+					</Text>
 				</View>
 			</View>
 			<View style={{ gap: 10, marginVertical: 10, paddingHorizontal: 16 }}>

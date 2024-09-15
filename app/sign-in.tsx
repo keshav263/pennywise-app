@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useTheme } from "@/ThemeContext";
@@ -9,6 +9,7 @@ import { router } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "./store";
 import { loginUser } from "./reducers/useAuthSlice";
+import Toast from "react-native-root-toast";
 
 export default function Signin() {
 	const { theme } = useTheme();
@@ -21,6 +22,12 @@ export default function Signin() {
 	const handleSignin = async () => {
 		// Basic validation
 		if (!email || !password) {
+			Toast.show("Please enter both email and password.", {
+				duration: Toast.durations.SHORT,
+				position: Toast.positions.BOTTOM,
+				backgroundColor: "red",
+				textColor: "white",
+			});
 			return;
 		}
 
@@ -29,18 +36,33 @@ export default function Signin() {
 				loginUser({ email: email, password: password })
 			);
 			if (loginUser.fulfilled.match(action)) {
-				Alert.alert("Success", "Account logged in successfully");
+				Toast.show("Account logged in successfully", {
+					duration: Toast.durations.SHORT,
+					position: Toast.positions.BOTTOM,
+				});
 				router.push("/home");
 			} else if (loginUser.rejected.match(action)) {
 				// Access the error message from action.payload
 				const errorMessage = action.payload as string;
-				Alert.alert("Error", errorMessage || "Something went wrong.");
+				Toast.show(errorMessage || "Something went wrong.", {
+					duration: Toast.durations.SHORT,
+					position: Toast.positions.BOTTOM,
+				});
 			} else {
 				// Fallback for unexpected cases
-				Alert.alert("Error", "An unexpected error occurred.");
+				Toast.show("An unexpected error occurred.", {
+					duration: Toast.durations.SHORT,
+					position: Toast.positions.BOTTOM,
+				});
 			}
 		} catch (error) {
 			console.log(error);
+			Toast.show("An unexpected error occurred.", {
+				duration: Toast.durations.SHORT,
+				position: Toast.positions.BOTTOM,
+				backgroundColor: "red",
+				textColor: "white",
+			});
 		}
 	};
 
@@ -56,7 +78,7 @@ export default function Signin() {
 			>
 				<Pressable
 					onPress={() => {
-						router.back();
+						router.replace("/default");
 					}}
 				>
 					<AntDesign name="back" size={24} color={theme.colors.primary} />

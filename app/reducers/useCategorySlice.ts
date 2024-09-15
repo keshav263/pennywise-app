@@ -80,7 +80,11 @@ export const createCategory = createAsyncThunk(
 const categorySlice = createSlice({
 	name: "category",
 	initialState,
-	reducers: {},
+	reducers: {
+		logout: (state) => {
+			state = initialState;
+		},
+	},
 	extraReducers: (builder) => {
 		builder
 			.addCase(createCategory.pending, (state) => {
@@ -124,4 +128,5 @@ const categorySlice = createSlice({
 	},
 });
 
+export const { logout } = categorySlice.actions;
 export default categorySlice.reducer;
