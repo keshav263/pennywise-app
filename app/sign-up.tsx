@@ -36,10 +36,9 @@ export default function Signup() {
 			if (registerUser.fulfilled.match(action)) {
 				Toast.show("Account created successfully", {
 					duration: Toast.durations.SHORT,
-					position: Toast.positions.TOP,
-					backgroundColor: "green",
-					textColor: "white",
+					position: Toast.positions.BOTTOM,
 				});
+				router.push("/");
 			} else if (registerUser.rejected.match(action)) {
 				console.log(action.payload);
 				// Access the error message from action.payload

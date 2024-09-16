@@ -119,10 +119,13 @@ export default function account() {
 					/>
 					<Text style={[theme.fonts.body]}>Cash</Text>
 				</View>
-				<AccountItem name="Cash" balance="1,000" />
+				<AccountItem
+					name="Cash"
+					balance={accounts.find((acc) => acc.name === "Cash")?.balance}
+				/>
 			</View>
 
-			{accounts.length > 0 ? (
+			{accounts.length > 1 ? (
 				<FlatList
 					data={accounts}
 					style={{ paddingHorizontal: 16, marginTop: 16 }}
@@ -145,16 +148,18 @@ export default function account() {
 					}
 					ListHeaderComponentStyle={{ marginBottom: 10 }}
 					ItemSeparatorComponent={() => <View style={{ marginVertical: 4 }} />}
-					renderItem={({ item }) => (
-						<AccountItem
-							onPress={() => {
-								router.push(`/account/${item.id}` as Href);
-							}}
-							key={item.id}
-							name={item.name}
-							balance={item.balance}
-						/>
-					)}
+					renderItem={({ item }) =>
+						item.name !== "Cash" && (
+							<AccountItem
+								onPress={() => {
+									router.push(`/account/${item.id}` as Href);
+								}}
+								key={item.id}
+								name={item.name}
+								balance={item.balance}
+							/>
+						)
+					}
 				/>
 			) : (
 				<></>

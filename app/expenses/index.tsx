@@ -1,28 +1,49 @@
-import { View, Text, FlatList } from "react-native";
-import React, { useEffect } from "react";
+import React from "react";
+import { View, Text, FlatList, StyleSheet, Dimensions } from "react-native";
 import { ActivityIndicator } from "react-native-paper";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../store";
-import { getAllExpense } from "../reducers/useExpenseSlice";
+import { useSelector } from "react-redux";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
 import Header from "@/components/Header";
 import ExpenseItem from "@/components/ExpenseItem";
+import { Ionicons } from "@expo/vector-icons";
 
-export default function index() {
+const { width: screenWidth } = Dimensions.get("window");
+
+export default function Index() {
 	const { expenses } = useSelector((state: RootState) => state.expense);
+	const theme = useTheme();
+
+	// Horizontal padding
+	const horizontalPadding = 16;
+	const listWidth = screenWidth - horizontalPadding * 2;
 
 	return (
-		<SafeAreaView style={{ paddingHorizontal: 16, flex: 1 }}>
+		<SafeAreaView style={{ paddingHorizontal: horizontalPadding, flex: 1 }}>
 			<Header route={"/home"} text={"Expenses"} />
 			<FlatList
 				data={expenses}
 				style={{ marginTop: 20 }}
-				contentContainerStyle={{ gap: 10 }}
+				contentContainerStyle={{ gap: 10, flex: 1 }}
 				renderItem={({ item }) => {
 					return <ExpenseItem item={item} />;
 				}}
+				ListEmptyComponent={
+					<View style={[styles.emptyContainer, { width: listWidth }]}>
+						<Text style={{ color: "#888", marginTop: 10 }}>
+							No expenses yet
+						</Text>
+					</View>
+				}
 			/>
 		</SafeAreaView>
 	);
 }
+
+const styles = StyleSheet.create({
+	emptyContainer: {
+		flex: 1,
+		justifyContent: "center",
+		alignItems: "center",
+	},
+});

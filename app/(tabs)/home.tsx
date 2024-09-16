@@ -6,6 +6,7 @@ import {
 	FlatList,
 	ActivityIndicator,
 	TouchableOpacity,
+	Dimensions,
 } from "react-native";
 import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -20,6 +21,8 @@ import { getAllExpense } from "../reducers/useExpenseSlice";
 import { getAllIncome } from "../reducers/useIncomeSlice";
 import { getAllAccounts } from "../reducers/useAccountSlice";
 import { getAllCategory } from "../reducers/useCategorySlice";
+
+const { width: screenWidth } = Dimensions.get("window");
 
 export default function Home() {
 	const { theme } = useTheme();
@@ -45,6 +48,15 @@ export default function Home() {
 	);
 	const dispatch = useDispatch<AppDispatch>();
 
+	const ItemSeparator = () => (
+		<View
+			style={{
+				width: 20,
+				backgroundColor: theme.colors.lightGrey,
+			}}
+		/>
+	);
+
 	useEffect(() => {
 		if (!isExpensesFetched) {
 			dispatch(getAllExpense());
@@ -59,6 +71,7 @@ export default function Home() {
 		}
 
 		if (!isCategoriesFetched) {
+			console.log("Called getAllCategories");
 			dispatch(getAllCategory());
 		}
 	}, [
@@ -218,13 +231,18 @@ export default function Home() {
 				<FlatList
 					data={expenses}
 					horizontal
-					ItemSeparatorComponent={
+					ItemSeparatorComponent={ItemSeparator}
+					ListEmptyComponent={
 						<View
 							style={{
-								width: 20,
-								backgroundColor: theme.colors.lightGrey,
+								width: screenWidth - 32,
+								height: 100,
+								alignItems: "center",
+								justifyContent: "center",
 							}}
-						/>
+						>
+							<Text style={[theme.fonts.body]}>No expenses yet</Text>
+						</View>
 					}
 					renderItem={({ item }) => {
 						return (
