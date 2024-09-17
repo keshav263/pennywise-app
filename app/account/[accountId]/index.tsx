@@ -1,5 +1,5 @@
-import { View, Text, Alert } from "react-native";
-import React, { useEffect, useRef, useState } from "react";
+import { View, Text, Alert, FlatList, StyleSheet } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Header from "@/components/Header";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTheme } from "@/ThemeContext";
@@ -9,18 +9,42 @@ import { AccountData, deleteAccount } from "@/app/reducers/useAccountSlice";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AccountSheet from "@/components/bottom-sheet/account";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
-export default function index() {
+import { TransactionData } from "@/app/reducers/useExpenseSlice";
+import IncomeItem from "@/components/IncomeItem";
+
+export default function Index() {
 	const { accountId } = useLocalSearchParams();
 	const { theme } = useTheme();
 	const { accounts } = useSelector((state: RootState) => state.account);
+	const { expenses } = useSelector((state: RootState) => state.expense);
+	const { incomes } = useSelector((state: RootState) => state.income);
 	const bottomSheetModalRef = useRef<BottomSheetModal>(null);
 	const dispatch = useDispatch<AppDispatch>();
+
+	const [transactions, setTransactions] = useState<TransactionData[]>([]);
 	const [data, setData] = useState<AccountData>({
-		id: "",
+		id: 0,
 		balance: "",
 		linkedPaymentModes: [],
 		name: "",
 	});
+
+	const combinedTransactions = useMemo(() => {
+		const filteredExpenses = expenses.filter(
+			(expense) => expense.account.toString() === accountId
+		);
+		const filteredIncomes = incomes.filter(
+			(income) => income.account.toString() === accountId
+		);
+
+		return [...filteredExpenses, ...filteredIncomes].sort(
+			(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+		);
+	}, [expenses, incomes, accountId]);
+
+	useEffect(() => {
+		setTransactions(combinedTransactions);
+	}, [combinedTransactions]);
 
 	useEffect(() => {
 		if (accountId) {
@@ -33,7 +57,7 @@ export default function index() {
 				(c: AccountData) => c.id.toString() === accountId
 			);
 			setData({
-				id: category?.id || "",
+				id: category?.id || 0,
 				balance: category?.balance || "",
 				linkedPaymentModes: category?.linkedPaymentModes || [],
 				name: category?.name || "",
@@ -55,6 +79,25 @@ export default function index() {
 		}
 	};
 
+	const renderHeader = () => (
+		<View style={styles.headerContainer}>
+			<Text style={theme.fonts.captionMedium}>Available Balance</Text>
+			<Text style={theme.fonts.smallTitleRegular}>{data.balance}</Text>
+			<Text style={theme.fonts.tinyRegular}>
+				Incorrect balance?{" "}
+				<Text style={[theme.fonts.tinyMedium, { color: theme.colors.primary }]}>
+					Edit
+				</Text>{" "}
+			</Text>
+		</View>
+	);
+
+	const renderEmptyList = () => (
+		<View style={styles.emptyContainer}>
+			<Text style={styles.emptyText}>No transactions made</Text>
+		</View>
+	);
+
 	return (
 		<SafeAreaView style={{ paddingHorizontal: 16, height: "100%" }}>
 			<Header
@@ -68,19 +111,41 @@ export default function index() {
 					handleDelete();
 				}}
 			/>
-			<View style={{ marginTop: 30, gap: 8 }}>
-				<Text style={theme.fonts.captionMedium}>Available Balance</Text>
-				<Text style={theme.fonts.smallTitleRegular}>{data.balance}</Text>
-				<Text style={theme.fonts.tinyRegular}>
-					Incorrect balance?{" "}
-					<Text
-						style={[theme.fonts.tinyMedium, { color: theme.colors.primary }]}
-					>
-						Edit
-					</Text>{" "}
-				</Text>
-			</View>
-			<AccountSheet id={data.id} bottomSheetModalRef={bottomSheetModalRef} />
+			<FlatList
+				ListHeaderComponent={renderHeader}
+				ListEmptyComponent={renderEmptyList}
+				data={transactions}
+				contentContainerStyle={styles.flatListContentContainer}
+				keyExtractor={(item) => item.id.toString()}
+				renderItem={({ item }) => <IncomeItem item={item} />}
+			/>
+			<AccountSheet
+				id={data.id.toString()}
+				bottomSheetModalRef={bottomSheetModalRef}
+			/>
 		</SafeAreaView>
 	);
 }
+
+const styles = StyleSheet.create({
+	headerContainer: {
+		marginTop: 30,
+		gap: 8,
+		flex: 1,
+	},
+	emptyContainer: {
+		flex: 1,
+		justifyContent: "center",
+		alignItems: "center",
+		backgroundColor: "white",
+		padding: 20,
+	},
+	emptyText: {
+		color: "gray",
+		fontSize: 16,
+	},
+	flatListContentContainer: {
+		gap: 12,
+		marginTop: 12,
+	},
+});

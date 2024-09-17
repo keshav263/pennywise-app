@@ -1,31 +1,32 @@
-import { View, Text } from "react-native";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
+import { View, Text } from "react-native";
 import { AntDesign } from "@expo/vector-icons";
-import { TextInput } from "react-native-paper";
 import { useTheme } from "@/ThemeContext";
+import { TextInput } from "react-native-paper";
 import Button from "../Themed/Button";
 
 interface PaymentModeBottomSheetProps {
-	paymentModeRef: React.RefObject<BottomSheetModal>;
-	onSavePaymentMode: (paymentMode: string) => void;
+	bottomSheetModalRef: React.RefObject<BottomSheetModal>;
+	onSave: (paymentMode: string) => void;
+	initialPaymentMode?: string;
 }
 
-export default function PaymentMode({
-	paymentModeRef,
-	onSavePaymentMode,
+export default function PaymentModeBottomSheet({
+	bottomSheetModalRef,
+	onSave,
+	initialPaymentMode = "",
 }: PaymentModeBottomSheetProps) {
+	const [paymentMode, setPaymentMode] = useState(initialPaymentMode);
 	const { theme } = useTheme();
-	const [paymentMode, setPaymentMode] = React.useState("");
+
+	// Update state when initialPaymentMode prop changes
+	useEffect(() => {
+		setPaymentMode(initialPaymentMode);
+	}, [initialPaymentMode]);
 
 	return (
-		<BottomSheetModal
-			snapPoints={["30%"]}
-			ref={paymentModeRef}
-			index={0}
-			enableOverDrag={true} // Enable dragging over the parent modal
-			backdropComponent={null} // No backdrop for child modal
-		>
+		<BottomSheetModal ref={bottomSheetModalRef} index={0} snapPoints={["30%"]}>
 			<BottomSheetView style={{ padding: 16 }}>
 				<View style={{ gap: 16 }}>
 					<View
@@ -36,9 +37,15 @@ export default function PaymentMode({
 						}}
 					>
 						<Text style={[theme.fonts.subtitle]}>Add Payment Mode</Text>
-						<AntDesign name="close" size={20} color="black" />
+						<AntDesign
+							onPress={() => {
+								bottomSheetModalRef.current?.dismiss();
+							}}
+							name="close"
+							size={20}
+							color="black"
+						/>
 					</View>
-
 					<TextInput
 						mode="outlined"
 						placeholder="Payment mode name"
@@ -46,10 +53,11 @@ export default function PaymentMode({
 						onChangeText={setPaymentMode}
 					/>
 					<Button
+						loading={false}
 						text="Save"
 						onPress={() => {
-							onSavePaymentMode(paymentMode);
-							paymentModeRef.current?.dismiss();
+							onSave(paymentMode);
+							bottomSheetModalRef.current?.dismiss();
 						}}
 					/>
 				</View>

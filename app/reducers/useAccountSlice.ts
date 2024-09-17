@@ -5,7 +5,7 @@ import { TransactionData } from "./useExpenseSlice";
 export interface AccountData {
 	id: number;
 	name: string;
-	balance: number;
+	balance: string;
 	linkedPaymentModes: string[];
 }
 
@@ -19,7 +19,7 @@ export const deleteAccount = createAsyncThunk(
 	"account/deleteAccount",
 	async (
 		data: {
-			id: string;
+			id: number;
 		},
 		{ rejectWithValue }
 	) => {
@@ -39,7 +39,7 @@ export const createAccount = createAsyncThunk(
 	async (
 		data: {
 			name: string;
-			balance: string;
+			balance: number;
 			linkedPaymentModes: string[];
 		},
 		{ rejectWithValue }
@@ -59,9 +59,9 @@ export const editAccount = createAsyncThunk(
 	"account/editAccount",
 	async (
 		data: {
-			id: string;
+			id: number;
 			name: string;
-			balance: string;
+			balance: number;
 			linkedPaymentModes: string[];
 		},
 		{ rejectWithValue }
@@ -106,7 +106,14 @@ const accountSlice = createSlice({
 			const { account, amount, type } = action.payload;
 			const acc = state.accounts.find((acc) => acc.id === account);
 			if (acc) {
-				acc.balance += type === "INCOME" ? amount : -amount;
+				// Convert balance and amount to numbers for arithmetic
+				const balance = Number(acc.balance) || 0;
+				const transactionAmount = Number(amount) || 0;
+
+				// Perform the arithmetic operation
+				acc.balance = (
+					balance + (type === "INCOME" ? transactionAmount : -transactionAmount)
+				).toString(); // Convert back to string
 			}
 			console.log({ acc });
 		},
@@ -118,30 +125,52 @@ const accountSlice = createSlice({
 			}>
 		) => {
 			const { oldTransaction, newTransaction } = action.payload;
+
 			const oldAccount = state.accounts.find(
 				(acc) => acc.id === oldTransaction.account
 			);
 			const newAccount = state.accounts.find(
 				(acc) => acc.id === newTransaction.account
 			);
+
 			if (oldAccount) {
-				oldAccount.balance -=
-					oldTransaction.type === "INCOME"
-						? oldTransaction.amount
-						: -oldTransaction.amount;
+				const currentBalance = Number(oldAccount.balance) || 0;
+				const transactionAmount = Number(oldTransaction.amount) || 0;
+
+				// Update the old account balance and convert back to string
+				oldAccount.balance = (
+					currentBalance -
+					(oldTransaction.type === "INCOME"
+						? transactionAmount
+						: -transactionAmount)
+				).toString();
 			}
+
 			if (newAccount) {
-				newAccount.balance +=
-					newTransaction.type === "INCOME"
-						? newTransaction.amount
-						: -newTransaction.amount;
+				const currentBalance = Number(newAccount.balance) || 0;
+				const transactionAmount = Number(newTransaction.amount) || 0;
+
+				// Update the new account balance and convert back to string
+				newAccount.balance = (
+					currentBalance +
+					(newTransaction.type === "INCOME"
+						? transactionAmount
+						: -transactionAmount)
+				).toString();
 			}
 		},
 		deleteTransaction: (state, action: PayloadAction<TransactionData>) => {
 			const { account, amount, type } = action.payload;
 			const acc = state.accounts.find((acc) => acc.id === account);
 			if (acc) {
-				acc.balance += type === "income" ? -amount : amount;
+				// Convert balance and amount to numbers for arithmetic
+				const balance = Number(acc.balance) || 0;
+				const transactionAmount = Number(amount) || 0;
+
+				// Adjust balance after transaction and convert back to string
+				acc.balance = (
+					balance + (type === "INCOME" ? -transactionAmount : transactionAmount)
+				).toString();
 			}
 		},
 		logout: (state) => {

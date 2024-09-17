@@ -60,7 +60,7 @@ const index = () => {
 		id: 0,
 		type: "EXPENSE",
 		account: accounts[0],
-		amount: 0,
+		amount: "0",
 		date: new Date().toISOString(),
 		category: categories[0] || {
 			type: "",
@@ -78,7 +78,7 @@ const index = () => {
 			console.log({ transactionType });
 			if (transactionType === "INCOME") {
 				let income = incomes.find(
-					(i: TransactionData) => i.id === parseInt(transactionId)
+					(i: TransactionData) => i.id.toString() === transactionId
 				);
 				console.log({ income });
 				if (income) {
@@ -94,7 +94,7 @@ const index = () => {
 
 			if (transactionType === "EXPENSE") {
 				const expense = expenses.find(
-					(e: TransactionData) => e.id === parseInt(transactionId)
+					(e: TransactionData) => e.id.toString() === transactionId
 				);
 				console.log({ expense });
 				if (expense) {
@@ -112,7 +112,7 @@ const index = () => {
 				id: 0,
 				type: "EXPENSE",
 				account: accounts[0],
-				amount: 0,
+				amount: "0",
 				date: new Date().toISOString(),
 				category: categories[0] || {
 					type: "",
@@ -165,7 +165,7 @@ const index = () => {
 							id: data.id,
 							categoryId: data.category.id,
 							accountId: data.account.id,
-							amount: data.amount,
+							amount: parseInt(data.amount),
 							date: data.date,
 						})
 					);
@@ -209,7 +209,7 @@ const index = () => {
 							id: data.id,
 							categoryId: data.category.id,
 							accountId: data.account.id,
-							amount: data.amount,
+							amount: parseInt(data.amount),
 							date: data.date,
 						})
 					);
@@ -228,7 +228,7 @@ const index = () => {
 						createIncome({
 							categoryId: data.category.id,
 							accountId: data.account.id,
-							amount: data.amount,
+							amount: parseInt(data.amount),
 							date: data.date,
 						})
 					);

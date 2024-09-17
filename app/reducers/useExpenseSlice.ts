@@ -13,7 +13,7 @@ export interface TransactionData {
 	id: number;
 	category: CategoryData;
 	account: number;
-	amount: number;
+	amount: string;
 	date: string;
 	type: string;
 }
@@ -22,7 +22,7 @@ export interface TransactionPopulatedData {
 	id: number;
 	category: CategoryData;
 	account: AccountData;
-	amount: number;
+	amount: string;
 	date: string;
 	type: string;
 }

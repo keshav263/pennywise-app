@@ -26,44 +26,35 @@ const Categories = () => {
 	return (
 		<SafeAreaView style={{ paddingHorizontal: 16 }}>
 			<Header route={null} text="Categories" />
-			<View
-				style={{
-					flexDirection: "row",
-					flexWrap: "wrap",
-					gap: 12,
-					marginTop: 20,
+			<FlatList
+				data={[
+					...categories,
+					{
+						id: "add",
+						isAdding: true,
+						name: "Add",
+						color: theme.colors.primary,
+						icon: "plus",
+						route: "/user/categories/add",
+					},
+				]}
+				numColumns={2}
+				columnWrapperStyle={{ justifyContent: "space-between" }}
+				contentContainerStyle={{ gap: 12, marginTop: 12, paddingBottom: 40 }}
+				renderItem={({ item }) => {
+					return (
+						<CategoryItem
+							route={`/user/categories/${item.id}`}
+							name={item.name}
+							key={item.id}
+							icon={item.icon}
+							color={item.color}
+							// Adjust other props as needed
+						/>
+					);
 				}}
-			>
-				<FlatList
-					data={[
-						...categories,
-						{
-							id: "add",
-							isAdding: true,
-							name: "Add",
-							color: theme.colors.primary,
-							icon: "plus",
-							route: "/user/categories/add",
-						},
-					]}
-					numColumns={2}
-					columnWrapperStyle={{ justifyContent: "space-between" }}
-					contentContainerStyle={{ gap: 12 }}
-					renderItem={({ item }) => {
-						return (
-							<CategoryItem
-								route={`/user/categories/${item.id}`}
-								name={item.name}
-								key={item.id}
-								icon={item.icon}
-								color={item.color}
-								// Adjust other props as needed
-							/>
-						);
-					}}
-					keyExtractor={(item) => item.id}
-				/>
-			</View>
+				keyExtractor={(item) => item.id}
+			/>
 		</SafeAreaView>
 	);
 };

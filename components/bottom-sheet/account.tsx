@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Alert } from "react-native";
+import { View, Text, TouchableOpacity, Alert, FlatList } from "react-native";
 import React, { useEffect, useRef, useState } from "react";
 import { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
 import {
@@ -31,20 +31,43 @@ export default function Account(props: BottomSheetProps) {
 	const dispatch = useDispatch<AppDispatch>();
 
 	const [data, setData] = useState<AccountData>({
-		id: "",
+		id: 0,
 		name: "",
 		balance: "",
 		linkedPaymentModes: [],
 	});
 
+	const [editingPaymentModeIndex, setEditingPaymentModeIndex] = useState<
+		number | null
+	>(null);
+
 	const paymentModeRef = useRef<BottomSheetModal>(null);
 	const { accounts } = useSelector((state: RootState) => state.account);
 
 	const handleSavePaymentMode = (paymentMode: string) => {
-		setData({
-			...data,
-			linkedPaymentModes: [...data.linkedPaymentModes, paymentMode],
-		});
+		if (editingPaymentModeIndex !== null) {
+			// If editing, replace the existing payment mode
+			handleEditPaymentMode(paymentMode, editingPaymentModeIndex);
+			setEditingPaymentModeIndex(null);
+		} else {
+			// If adding a new payment mode
+			setData({
+				...data,
+				linkedPaymentModes: [...data.linkedPaymentModes, paymentMode],
+			});
+		}
+	};
+
+	const handleEditPaymentMode = (paymentMode: string, index: number) => {
+		const updatedPaymentModes = [...data.linkedPaymentModes];
+		updatedPaymentModes[index] = paymentMode;
+		setData({ ...data, linkedPaymentModes: updatedPaymentModes });
+	};
+
+	const handleRemovePaymentMode = (index: number) => {
+		const updatedPaymentModes = [...data.linkedPaymentModes];
+		updatedPaymentModes.splice(index, 1);
+		setData({ ...data, linkedPaymentModes: updatedPaymentModes });
 	};
 
 	const handleSave = async () => {
@@ -55,7 +78,7 @@ export default function Account(props: BottomSheetProps) {
 				editAccount({
 					id: data.id,
 					name: data.name,
-					balance: data.balance,
+					balance: parseInt(data.balance),
 					linkedPaymentModes: data.linkedPaymentModes,
 				})
 			);
@@ -72,7 +95,7 @@ export default function Account(props: BottomSheetProps) {
 			const action = await dispatch(
 				createAccount({
 					name: data.name,
-					balance: data.balance,
+					balance: parseInt(data.balance),
 					linkedPaymentModes: data.linkedPaymentModes,
 				})
 			);
@@ -101,13 +124,47 @@ export default function Account(props: BottomSheetProps) {
 				(c: AccountData) => c.id.toString() === props.id.toString()
 			);
 			setData({
-				id: account?.id || "",
+				id: account?.id || 0,
 				name: account?.name || "",
 				balance: account?.balance || "",
 				linkedPaymentModes: account?.linkedPaymentModes || [],
 			});
 		}
 	}, [props.id, accounts]);
+
+	const renderPaymentModeItem = ({
+		item,
+		index,
+	}: {
+		item: string;
+		index: number;
+	}) => (
+		<View
+			style={{
+				flexDirection: "row",
+				alignItems: "center",
+				justifyContent: "space-between",
+				paddingVertical: 8,
+			}}
+		>
+			<Text style={[theme.fonts.body]}>{item}</Text>
+			<View style={{ flexDirection: "row", gap: 10 }}>
+				<TouchableOpacity
+					onPress={() => {
+						// Set index to edit mode and open bottom sheet
+						setEditingPaymentModeIndex(index);
+						paymentModeRef.current?.present();
+					}}
+				>
+					<Feather name="edit" size={20} color={theme.colors.primary} />
+				</TouchableOpacity>
+				<TouchableOpacity onPress={() => handleRemovePaymentMode(index)}>
+					<AntDesign name="delete" size={20} color={theme.colors.error} />
+				</TouchableOpacity>
+			</View>
+		</View>
+	);
+
 	return (
 		<>
 			<BottomSheetModal
@@ -126,9 +183,16 @@ export default function Account(props: BottomSheetProps) {
 						<Text style={[theme.fonts.subtitle]}>
 							{props.id ? "Edit" : "Add"} account
 						</Text>
-						<AntDesign name="close" size={24} color="black" />
+						<AntDesign
+							onPress={() => {
+								props.bottomSheetModalRef.current?.dismiss();
+							}}
+							name="close"
+							size={24}
+							color="black"
+						/>
 					</View>
-					<View style={{ marginTop: 12, gap: 12 }}>
+					<View style={{ marginTop: 12, gap: 12, flex: 1 }}>
 						<View
 							style={{
 								flexDirection: "row",
@@ -170,7 +234,9 @@ export default function Account(props: BottomSheetProps) {
 								label={"Current Balance"}
 								placeholder="0"
 								value={data.balance.toString()}
-								onChangeText={(balance) => setData({ ...data, balance })}
+								onChangeText={(balance) =>
+									setData({ ...data, balance: balance.toString() })
+								}
 								style={{
 									backgroundColor: "transparent",
 									borderBottomWidth: 0,
@@ -203,6 +269,7 @@ export default function Account(props: BottomSheetProps) {
 									gap: 10,
 								}}
 								onPress={() => {
+									setEditingPaymentModeIndex(null);
 									paymentModeRef.current?.present();
 								}}
 							>
@@ -210,32 +277,49 @@ export default function Account(props: BottomSheetProps) {
 								<Text style={[theme.fonts.body]}>Add</Text>
 							</TouchableOpacity>
 						</View>
-						<View
-							style={{
-								height: 300,
-								alignItems: "center",
-								gap: 12,
-								width: "90%",
-								alignSelf: "center",
-								justifyContent: "center",
+						<FlatList
+							data={data.linkedPaymentModes}
+							contentContainerStyle={{
+								paddingBottom: 40,
 							}}
-						>
-							<Feather name="link-2" size={48} color="black" />
-							<Text
-								style={[theme.fonts.subtitleMedium, { textAlign: "center" }]}
-							>
-								Add your payment modes
-							</Text>
-							<Text
-								style={[theme.fonts.captionRegular, { textAlign: "center" }]}
-							>
-								You can add as Debit Card, UPI or other payment modes to use
-								with this bank account
-							</Text>
-						</View>
+							renderItem={renderPaymentModeItem}
+							keyExtractor={(item, index) => `${item}-${index}`}
+							ListEmptyComponent={() => (
+								<View
+									style={{
+										alignItems: "center",
+										gap: 12,
+										width: "90%",
+										alignSelf: "center",
+										justifyContent: "center",
+									}}
+								>
+									<Feather name="link-2" size={48} color="black" />
+									<Text
+										style={[
+											theme.fonts.subtitleMedium,
+											{ textAlign: "center" },
+										]}
+									>
+										Add your payment modes
+									</Text>
+									<Text
+										style={[
+											theme.fonts.captionRegular,
+											{ textAlign: "center" },
+										]}
+									>
+										You can add Debit Card, UPI, or other payment modes to use
+										with this account.
+									</Text>
+								</View>
+							)}
+							style={{ marginTop: 12 }}
+						/>
 						<Button
+							loading={false}
 							onPress={handleSave}
-							style={{ position: "absolute", right: 0, bottom: -10 }}
+							style={{ position: "absolute", right: 0, bottom: 40 }}
 							text="Save"
 						/>
 					</View>
@@ -243,8 +327,13 @@ export default function Account(props: BottomSheetProps) {
 			</BottomSheetModal>
 
 			<PaymentModeBottomSheet
-				paymentModeRef={paymentModeRef}
-				onSavePaymentMode={handleSavePaymentMode}
+				bottomSheetModalRef={paymentModeRef}
+				onSave={handleSavePaymentMode}
+				initialPaymentMode={
+					editingPaymentModeIndex !== null
+						? data.linkedPaymentModes[editingPaymentModeIndex]
+						: ""
+				}
 			/>
 		</>
 	);

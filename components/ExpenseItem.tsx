@@ -25,7 +25,7 @@ export default function ExpenseItem(props: ExpenseProps) {
 	const formattedAmount = new Intl.NumberFormat("en-IN", {
 		style: "currency",
 		currency: "INR",
-	}).format(props.item.amount);
+	}).format(Number(props.item.amount));
 
 	return (
 		<TouchableOpacity

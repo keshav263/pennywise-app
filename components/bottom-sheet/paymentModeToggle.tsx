@@ -97,26 +97,21 @@ export default function PaymentMode({
 						/>
 						<Text style={[theme.fonts.bodyMedium]}>Bank Accounts</Text>
 					</View>
-					<View
-						style={{
-							backgroundColor: theme.colors.lightBackground,
-							borderRadius: 8,
-						}}
-					>
-						<FlatList
-							data={accounts.length > 1}
-							ItemSeparatorComponent={Divider}
-							renderItem={({ item }) =>
-								accounts.find((acc) => acc.name !== "Cash") && (
-									<RadioButton
-										selected={data.account.id === item.id}
-										onPress={() => handleAccountChange(item.id)}
-										label={item.name}
-									/>
-								)
-							}
-						/>
-					</View>
+
+					<FlatList
+						data={accounts}
+						ItemSeparatorComponent={Divider}
+						style={{ marginTop: 8 }}
+						renderItem={({ item }) =>
+							item.name !== "Cash" && (
+								<RadioButton
+									selected={data.account.id === item.id}
+									onPress={() => handleAccountChange(item.id)}
+									label={item.name}
+								/>
+							)
+						}
+					/>
 				</View>
 			</BottomSheetView>
 		</BottomSheetModal>
