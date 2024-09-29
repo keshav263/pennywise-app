@@ -5,9 +5,11 @@ export const lightTheme = {
 	colors: {
 		...DefaultTheme.colors,
 		primary: "#757AB6",
+		secondary: "#C6F2A4",
 		background: "#ffffff",
 		lightBackground: "#f3f5f7",
 		dark: "#181818",
+		darkTint: "#333333",
 		greyTint: "#888",
 		lightGreyTint: "#d3d1d1",
 	},
@@ -35,6 +37,7 @@ export const lightTheme = {
 		h4Regular: { fontFamily: "Gilroy-Regular", fontSize: 22 },
 		h4Medium: { fontFamily: "Gilroy-Medium", fontSize: 22 },
 		h5Regular: { fontFamily: "Gilroy-Regular", fontSize: 20 },
+		h5Medium: { fontFamily: "Gilroy-Medium", fontSize: 20 },
 		subtitleMedium: {
 			fontFamily: "Gilroy-Medium",
 			fontSize: 18,

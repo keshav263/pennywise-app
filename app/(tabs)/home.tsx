@@ -21,6 +21,7 @@ import { getAllExpense } from "../reducers/useExpenseSlice";
 import { getAllIncome } from "../reducers/useIncomeSlice";
 import { getAllAccounts } from "../reducers/useAccountSlice";
 import { getAllCategory } from "../reducers/useCategorySlice";
+import { getAllBudgets } from "../reducers/useBudgetSlice";
 
 const { width: screenWidth } = Dimensions.get("window");
 
@@ -46,6 +47,11 @@ export default function Home() {
 	const { status: cs, isCategoriesFetched } = useSelector(
 		(state: RootState) => state.category
 	);
+
+	const { status: bs, isBudgetsFetched } = useSelector(
+		(state: RootState) => state.budget
+	);
+
 	const dispatch = useDispatch<AppDispatch>();
 
 	const ItemSeparator = () => (
@@ -70,8 +76,11 @@ export default function Home() {
 			dispatch(getAllAccounts());
 		}
 
+		if (!isBudgetsFetched) {
+			dispatch(getAllBudgets());
+		}
+
 		if (!isCategoriesFetched) {
-			console.log("Called getAllCategories");
 			dispatch(getAllCategory());
 		}
 	}, [
@@ -80,13 +89,15 @@ export default function Home() {
 		isIncomesFetched,
 		isAccountsFetched,
 		isCategoriesFetched,
+		isBudgetsFetched,
 	]);
 
 	if (
 		es === "loading" ||
 		is === "loading" ||
 		aes === "loading" ||
-		cs === "loading"
+		cs === "loading" ||
+		bs === "loading"
 	) {
 		return (
 			<SafeAreaView
@@ -187,7 +198,12 @@ export default function Home() {
 								router.push("/incomes" as Href);
 							}}
 						/>
-						<HomeCoverButton title="Budgets" />
+						<HomeCoverButton
+							title="Budgets"
+							onPress={() => {
+								router.push("/budgets" as Href);
+							}}
+						/>
 						<HomeCoverButton title="More" />
 					</View>
 				</View>

@@ -1,0 +1,292 @@
+import {
+	Alert,
+	StyleSheet,
+	Text,
+	TextInput,
+	TouchableOpacity,
+	View,
+} from "react-native";
+import React, { useRef, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "@/ThemeContext";
+import DateTimePickerModal from "react-native-modal-datetime-picker";
+import { AntDesign, Entypo, FontAwesome } from "@expo/vector-icons";
+import { Divider } from "react-native-paper";
+import Header from "@/components/Header";
+import Button from "@/components/Themed/Button";
+import {
+	BudgetData,
+	CategoryLimits,
+	createBudget,
+	editBudget,
+} from "@/app/reducers/useBudgetSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store";
+import { formatDateToMonthYear } from "@/app/services/utils";
+import MultiCategorySheet from "@/components/bottom-sheet/multicategory";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { router, useLocalSearchParams } from "expo-router";
+
+export default function index() {
+	const { budgetId } = useLocalSearchParams();
+	const { theme } = useTheme();
+	const categories = useSelector(
+		(state: RootState) => state.category.categories
+	);
+
+	const dispatch = useDispatch<AppDispatch>();
+
+	const ref = useRef<BottomSheetModal>(null);
+
+	const [showDatePicker, setShowDatePicker] = useState(false);
+	const [budgetData, setBudgetData] = useState<BudgetData>({
+		id: "0", // Ideally this should be generated uniquely
+		month: new Date().toISOString().slice(0, 7), // "YYYY-MM" format
+		totalLimit: "0",
+		categoryLimits: categories.reduce((acc, cat) => {
+			acc[parseInt(cat.id)] = 0; // Initialize each category with a limit of 0
+			return acc;
+		}, {} as CategoryLimits), // Ensures it's an object with categoryId as keys
+	});
+
+	const handleConfirmDate = (date: Date) => {
+		setBudgetData((prev) => ({
+			...prev,
+			month: date.toISOString().slice(0, 7),
+		}));
+		setShowDatePicker(false);
+	};
+
+	const onSave = async () => {
+		console.log(
+			JSON.stringify(
+				{
+					budgetId,
+					month: budgetData.month,
+					totalLimit: budgetData.totalLimit,
+					categoryLimits: budgetData.categoryLimits,
+				},
+				null,
+				2
+			)
+		);
+		if (budgetId === "add") {
+			// Add new budget
+
+			try {
+				const action = await dispatch(
+					createBudget({
+						month: budgetData.month,
+						totalLimit: budgetData.totalLimit,
+						categoryLimits: budgetData.categoryLimits,
+					})
+				);
+
+				if (createBudget.fulfilled.match(action)) {
+					Alert.alert("Success", "Budget created successfully");
+					router.replace("/budgets");
+				} else if (createBudget.rejected.match(action)) {
+					const errorMessage = action.payload as string;
+					Alert.alert("Error", errorMessage || "Something went wrong.");
+				} else {
+					Alert.alert("Error", "An unexpected error occurred.");
+				}
+
+				// Navigate back or show a success message
+				router.back(); // Navigate back to the previous screen
+			} catch (error) {
+				console.error("Failed to create budget: ", error);
+			}
+		} else {
+			// Edit existing budget
+			try {
+				const action = await dispatch(
+					editBudget({
+						id: budgetData.id,
+						month: budgetData.month,
+						totalLimit: budgetData.totalLimit,
+						categoryLimits: budgetData.categoryLimits,
+					})
+				);
+				if (editBudget.fulfilled.match(action)) {
+					Alert.alert("Success", "Budget edited successfully");
+					router.replace("/user");
+				} else if (editBudget.rejected.match(action)) {
+					const errorMessage = action.payload as string;
+					Alert.alert("Error", errorMessage || "Something went wrong.");
+				} else {
+					Alert.alert("Error", "An unexpected error occurred.");
+				}
+				// Navigate back or show a success message
+				router.back();
+			} catch (error) {
+				console.error("Failed to edit budget: ", error);
+			}
+		}
+	};
+
+	return (
+		<SafeAreaView style={{ paddingHorizontal: 16, flex: 1 }}>
+			<Header route={"/budgets"} text={"Add Budget"} />
+			<View
+				style={{
+					backgroundColor: theme.colors.background,
+					padding: 14,
+					paddingTop: 18,
+					borderRadius: 8,
+					gap: 10,
+					marginTop: 20,
+				}}
+			>
+				<Text style={[theme.fonts.bodyMedium]}>Budget for</Text>
+				<View
+					style={{
+						borderWidth: 1,
+						borderColor: theme.colors.lightGreyTint,
+						borderRadius: 8,
+						padding: 12,
+						flexDirection: "row",
+						gap: 8,
+						alignItems: "center",
+					}}
+				>
+					<View
+						style={{
+							width: 24,
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
+						<AntDesign name="calendar" size={24} color="black" />
+					</View>
+					<View
+						style={{
+							backgroundColor: theme.colors.lightGreyTint,
+							width: 2,
+							height: 20,
+						}}
+					/>
+					<TextInput
+						value={formatDateToMonthYear(budgetData.month)}
+						onFocus={() => setShowDatePicker(true)}
+						style={{ fontSize: 18 }}
+						placeholder="Month, Year"
+					/>
+				</View>
+				<View></View>
+			</View>
+
+			<View
+				style={{
+					backgroundColor: theme.colors.background,
+					padding: 14,
+					paddingTop: 18,
+					borderRadius: 8,
+					gap: 10,
+					marginTop: 20,
+				}}
+			>
+				<Text style={[theme.fonts.bodyMedium]}>
+					What's your total budget limit?
+				</Text>
+				<View
+					style={{
+						borderWidth: 1,
+						borderColor: theme.colors.lightGreyTint,
+						borderRadius: 8,
+						padding: 12,
+						flexDirection: "row",
+						gap: 8,
+						alignItems: "center",
+					}}
+				>
+					<View
+						style={{
+							width: 24,
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
+						<FontAwesome name="rupee" size={24} color="black" />
+					</View>
+					<View
+						style={{
+							backgroundColor: theme.colors.lightGreyTint,
+							width: 2,
+							height: 20,
+						}}
+					/>
+					<TextInput
+						onChangeText={(text) =>
+							setBudgetData((prev) => ({
+								...prev,
+								totalLimit: text,
+							}))
+						}
+						value={budgetData.totalLimit}
+						style={{ fontSize: 18 }}
+						placeholder="Enter your limit"
+					/>
+				</View>
+			</View>
+
+			<View
+				style={{
+					backgroundColor: theme.colors.background,
+					padding: 14,
+					paddingTop: 18,
+					borderRadius: 8,
+					gap: 10,
+					marginTop: 20,
+				}}
+			>
+				<TouchableOpacity
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+						justifyContent: "space-between",
+					}}
+					onPress={() => {
+						ref.current?.present();
+					}}
+				>
+					<View>
+						<Text style={[theme.fonts.bodyMedium]}>Included Categories</Text>
+						<Text style={[theme.fonts.tinyRegular, { marginTop: 8 }]}>
+							{Object.keys(budgetData.categoryLimits).length} categories
+							included in your budget
+						</Text>
+					</View>
+					<Entypo name="chevron-right" size={24} color="black" />
+				</TouchableOpacity>
+			</View>
+
+			<Button
+				loading={false}
+				text="Save"
+				onPress={onSave}
+				style={{
+					position: "absolute",
+					bottom: 30,
+					width: "100%",
+					left: 16,
+					// marginHorizontal: "5%",
+				}}
+			></Button>
+
+			<DateTimePickerModal
+				isVisible={showDatePicker}
+				mode="date"
+				onConfirm={handleConfirmDate}
+				onCancel={() => setShowDatePicker(false)}
+			/>
+			<MultiCategorySheet
+				data={budgetData}
+				setData={setBudgetData}
+				bottomSheetModalRef={ref}
+			/>
+		</SafeAreaView>
+	);
+}
+
+const styles = StyleSheet.create({});

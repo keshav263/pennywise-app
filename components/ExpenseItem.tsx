@@ -85,7 +85,9 @@ export default function ExpenseItem(props: ExpenseProps) {
 				<View
 					style={{ gap: 6, justifyContent: "flex-end", alignItems: "flex-end" }}
 				>
-					<Text style={[theme.fonts.subtitleMedium]}>- {formattedAmount}</Text>
+					<Text style={[theme.fonts.subtitleMedium]}>
+						{props.item.type === "income" ? "+" : "-"} {formattedAmount}
+					</Text>
 					<Text
 						style={[
 							theme.fonts.captionRegular,
