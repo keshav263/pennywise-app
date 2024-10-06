@@ -6,7 +6,7 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
@@ -29,6 +29,7 @@ import { router, useLocalSearchParams } from "expo-router";
 
 export default function index() {
 	const { budgetId } = useLocalSearchParams();
+	console.log({ budgetId });
 	const { theme } = useTheme();
 	const categories = useSelector(
 		(state: RootState) => state.category.categories
@@ -37,6 +38,7 @@ export default function index() {
 	const dispatch = useDispatch<AppDispatch>();
 
 	const ref = useRef<BottomSheetModal>(null);
+	const budgets = useSelector((state: RootState) => state.budget.budgets);
 
 	const [showDatePicker, setShowDatePicker] = useState(false);
 	const [budgetData, setBudgetData] = useState<BudgetData>({
@@ -48,6 +50,22 @@ export default function index() {
 			return acc;
 		}, {} as CategoryLimits), // Ensures it's an object with categoryId as keys
 	});
+
+	useEffect(() => {
+		if (budgetId !== "add") {
+			const budget = budgets.find((b) => b.id.toString() === budgetId);
+			console.log({ budgets });
+			console.log({ budget });
+			if (budget) {
+				setBudgetData({
+					id: budget.id.toString(),
+					categoryLimits: budget.categoryLimits,
+					month: budget.month,
+					totalLimit: budget.totalLimit.toString(),
+				});
+			}
+		}
+	}, [budgetId]);
 
 	const handleConfirmDate = (date: Date) => {
 		setBudgetData((prev) => ({
@@ -127,7 +145,10 @@ export default function index() {
 
 	return (
 		<SafeAreaView style={{ paddingHorizontal: 16, flex: 1 }}>
-			<Header route={"/budgets"} text={"Add Budget"} />
+			<Header
+				route={"/budgets"}
+				text={budgetId === "add" ? "Add Budget" : "Edit Budget"}
+			/>
 			<View
 				style={{
 					backgroundColor: theme.colors.background,

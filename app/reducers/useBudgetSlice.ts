@@ -121,7 +121,7 @@ const budgetSlice = createSlice({
 			})
 			.addCase(getAllBudgets.fulfilled, (state, action) => {
 				state.status = "succeeded";
-				state.budgets = action.payload.budgets;
+				state.budgets = action.payload.budgets as BudgetData[];
 				state.isBudgetsFetched = true;
 			})
 			.addCase(getAllBudgets.rejected, (state) => {
