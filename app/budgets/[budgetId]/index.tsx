@@ -18,6 +18,7 @@ import {
 	BudgetData,
 	CategoryLimits,
 	createBudget,
+	deleteBudget,
 	editBudget,
 } from "@/app/reducers/useBudgetSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -73,6 +74,23 @@ export default function index() {
 			month: date.toISOString().slice(0, 7),
 		}));
 		setShowDatePicker(false);
+	};
+
+	const onDelete = async () => {
+		try {
+			const action = await dispatch(deleteBudget({ id: budgetId.toString() }));
+			if (deleteBudget.fulfilled.match(action)) {
+				Alert.alert("Success", "Budget deleted successfully");
+				router.replace("/budgets"); // Redirect to budgets after deletion
+			} else if (deleteBudget.rejected.match(action)) {
+				const errorMessage = action.payload as string;
+				Alert.alert("Error", errorMessage || "Something went wrong.");
+			} else {
+				Alert.alert("Error", "An unexpected error occurred.");
+			}
+		} catch (error) {
+			console.error("Failed to delete budget: ", error);
+		}
 	};
 
 	const onSave = async () => {
@@ -148,6 +166,8 @@ export default function index() {
 			<Header
 				route={"/budgets"}
 				text={budgetId === "add" ? "Add Budget" : "Edit Budget"}
+				extremeRightIcon={budgetId !== "add" ? "delete" : undefined} // Conditionally render the icon
+				onPressExtremeRight={budgetId !== "add" ? onDelete : undefined} // Conditionally handle onPress
 			/>
 			<View
 				style={{
@@ -190,7 +210,7 @@ export default function index() {
 					<TextInput
 						value={formatDateToMonthYear(budgetData.month)}
 						onFocus={() => setShowDatePicker(true)}
-						style={{ fontSize: 18 }}
+						style={{ fontSize: 18, flex: 1 }}
 						placeholder="Month, Year"
 					/>
 				</View>
@@ -245,7 +265,7 @@ export default function index() {
 							}))
 						}
 						value={budgetData.totalLimit}
-						style={{ fontSize: 18 }}
+						style={{ fontSize: 18, flex: 1 }}
 						placeholder="Enter your limit"
 					/>
 				</View>

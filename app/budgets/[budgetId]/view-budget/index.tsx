@@ -19,9 +19,10 @@ import {
 import Header from "@/components/Header";
 import PieChart from "react-native-pie-chart";
 import { BudgetData, CategoryLimits } from "@/app/reducers/useBudgetSlice";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { FontAwesome } from "@expo/vector-icons";
 import { CategoryData } from "@/app/reducers/useCategorySlice";
+import { FAB } from "react-native-paper";
 
 export default function Index() {
 	const { budgetId } = useLocalSearchParams();
@@ -228,6 +229,12 @@ export default function Index() {
 					}}
 				/>
 			</View>
+			<FAB
+				icon="pencil"
+				style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+				onPress={() => router.replace(`/budgets/${budgetId}`)}
+				color="#fff"
+			/>
 		</SafeAreaView>
 	);
 }
@@ -247,5 +254,12 @@ const styles = StyleSheet.create({
 	chartContainer: {
 		alignItems: "center",
 		justifyContent: "center",
+	},
+	fab: {
+		position: "absolute",
+		margin: 16,
+		right: 0,
+		bottom: 20,
+		borderRadius: 40,
 	},
 });

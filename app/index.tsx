@@ -5,9 +5,10 @@ import { router } from "expo-router";
 import { useDispatch } from "react-redux";
 import { configureAxios } from "./services/axios";
 import { getUser } from "./reducers/useAuthSlice";
+import { AppDispatch } from "./store";
 
 const Index = () => {
-	const dispatch = useDispatch();
+	const dispatch = useDispatch<AppDispatch>();
 
 	useEffect(() => {
 		const fetchData = async () => {

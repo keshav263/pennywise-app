@@ -1,4 +1,4 @@
-import { View, Text, Image } from "react-native";
+import { View, Text, Image, TouchableOpacity } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
@@ -6,9 +6,19 @@ import { Ionicons } from "@expo/vector-icons";
 import FeatureItem from "@/components/FeatureItem";
 import { Divider } from "react-native-paper";
 import AllOptions from "@/components/OptionsButton";
+import { useSelector } from "react-redux";
+import { RootState } from "../store";
+import { Href, router } from "expo-router";
 
 export default function user() {
 	const { theme } = useTheme();
+
+	const { firstName, lastName, displayPicture } = useSelector(
+		(state: RootState) => state.auth
+	);
+
+	console.log({ firstName, lastName, displayPicture });
+
 	return (
 		<SafeAreaView>
 			<View style={{ paddingHorizontal: 16 }}>
@@ -23,21 +33,21 @@ export default function user() {
 						<Image
 							style={{ height: 50, width: 50, borderRadius: 16 }}
 							source={{
-								uri: "https://xsgames.co/randomusers/avatar.php?g=female",
+								uri: displayPicture,
 							}}
 						/>
 						<View style={{ gap: 2 }}>
 							<Text
 								style={[theme.fonts.subtitle, { color: theme.colors.dark }]}
 							>
-								Lukas
+								{firstName}
 							</Text>
 							<Text style={[theme.fonts.body, { color: theme.colors.dark }]}>
-								*0456
+								{lastName}
 							</Text>
 						</View>
 					</View>
-					<View
+					<TouchableOpacity
 						style={{
 							height: 50,
 							width: 50,
@@ -48,9 +58,12 @@ export default function user() {
 							borderWidth: 0.4,
 							borderColor: "rgba(255, 255, 255,0.5)",
 						}}
+						onPress={() => {
+							router.push("/user/edit-user" as Href);
+						}}
 					>
-						<Ionicons name="notifications" size={24} color="white" />
-					</View>
+						<Ionicons name="pencil" size={24} color="black" />
+					</TouchableOpacity>
 				</View>
 			</View>
 			<Divider style={{ marginVertical: 24 }} />

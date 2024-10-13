@@ -33,6 +33,28 @@ export const getAllBudgets = createAsyncThunk(
 	}
 );
 
+export const deleteBudget = createAsyncThunk(
+	"budget/deleteBudget",
+	async (
+		data: {
+			id: string;
+		},
+		{ rejectWithValue }
+	) => {
+		try {
+			const response = await axiosInstance.delete(`/user/budgets/${data.id}`);
+			if (response.status === 200) {
+				return { id: data.id }; // Return the id of the deleted budget
+			}
+			return rejectWithValue("Failed to delete budget");
+		} catch (error: any) {
+			return rejectWithValue(
+				error.response?.data?.message || "Failed to delete budget"
+			);
+		}
+	}
+);
+
 export const editBudget = createAsyncThunk(
 	"budget/editBudget",
 	async (
@@ -125,6 +147,21 @@ const budgetSlice = createSlice({
 				state.isBudgetsFetched = true;
 			})
 			.addCase(getAllBudgets.rejected, (state) => {
+				state.status = "failed";
+			});
+
+		builder
+			.addCase(deleteBudget.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(deleteBudget.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				// Remove the budget from state.budgets if deletion is successful
+				state.budgets = state.budgets.filter(
+					(budget) => budget.id.toString() !== action.payload.id
+				);
+			})
+			.addCase(deleteBudget.rejected, (state) => {
 				state.status = "failed";
 			});
 	},

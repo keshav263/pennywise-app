@@ -22,11 +22,35 @@ const initialState: UserState = {
 	status: "idle",
 };
 
+export const updateUserDetails = createAsyncThunk(
+	"user/updateUserDetails",
+	async (
+		userData: {
+			firstName: string;
+			lastName: string;
+			email: string;
+		},
+		thunkAPI
+	) => {
+		try {
+			const response = await axiosInstance.post(
+				"/user/update-details",
+				userData
+			);
+			console.log(response.data);
+			return response.data; // Assuming the response returns updated user details
+		} catch (error: any) {
+			console.log(error);
+			return thunkAPI.rejectWithValue(error.response.data.message);
+		}
+	}
+);
+
 export const getUser = createAsyncThunk("user/getUser", async (_, thunkAPI) => {
 	try {
 		const response = await axiosInstance.get("user/get-details");
 		console.log(response.data);
-		thunkAPI.dispatch(getAllCategory());
+		// thunkAPI.dispatch(getAllCategory());
 		return response.data;
 	} catch (error: any) {
 		return thunkAPI.rejectWithValue(error.response.data.message);
@@ -127,6 +151,22 @@ const userSlice = createSlice({
 			})
 			.addCase(loginUser.rejected, (state, action) => {
 				state.status = "failed";
+			});
+
+		builder
+			.addCase(updateUserDetails.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(updateUserDetails.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				state.firstName = action.payload.firstName;
+				state.lastName = action.payload.lastName;
+				state.email = action.payload.email;
+				console.log("User details updated successfully");
+			})
+			.addCase(updateUserDetails.rejected, (state, action) => {
+				state.status = "failed";
+				console.log("Failed to update user details");
 			});
 	},
 });
