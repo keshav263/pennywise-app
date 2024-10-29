@@ -140,7 +140,7 @@ export default function Index() {
 	useEffect(() => {
 		if (categoryId) {
 			if (categories.length === 0 || categoryId === "add") {
-				console.log("Categories are not yet loaded.");
+				// console.log("Categories are not yet loaded.");
 				return;
 			}
 
@@ -177,7 +177,7 @@ export default function Index() {
 	const handleSave = async () => {
 		// Basic validation
 		if (!data.color || !data.icon || !data.name || !data.type) {
-			console.log({ data });
+			// console.log({ data });
 			Alert.alert("Error", "Details required");
 			return;
 		}
@@ -205,7 +205,7 @@ export default function Index() {
 					Alert.alert("Error", "An unexpected error occurred.");
 				}
 			} else {
-				console.log("Creating a new categorySports");
+				// console.log("Creating a new categorySports");
 				// Creating a new category
 				const action = await dispatch(
 					createCategory({
@@ -227,7 +227,7 @@ export default function Index() {
 				}
 			}
 		} catch (error) {
-			console.log(error);
+			// console.log(error);
 		}
 	};
 

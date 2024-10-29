@@ -16,47 +16,30 @@ import { FontAwesome } from "@expo/vector-icons";
 export default function Index() {
 	const { theme } = useTheme();
 	return (
-		<SafeAreaView style={{ flex: 1, paddingHorizontal: 20, paddingTop: 20 }}>
-			<View
-				style={{
-					flexDirection: "row",
-					justifyContent: "space-between",
-					alignItems: "center",
-				}}
-			>
-				<Text style={[theme.fonts.h1Medium]}>Pennywise</Text>
-				<FontAwesome
-					style={{
-						borderRadius: 24,
-						borderWidth: 1,
-						padding: 12,
-						borderColor: theme.colors.lightGreyTint,
-					}}
-					name="moon-o"
-					size={20}
-					color="black"
-				/>
-			</View>
-			<Image
-				source={require("@/assets/images/index-cover.png")}
-				style={{
-					height: "60%",
-					width: "100%",
-					borderRadius: 24,
-					marginVertical: 24,
-					objectFit: "cover",
-				}}
-			/>
-
+		<ImageBackground
+			source={require("@/assets/images/index-cover.png")}
+			style={{ flex: 1 }}
+		>
 			<View style={styles.contentContainer}>
-				<View style={{ gap: 8 }}>
-					<Text style={[theme.fonts.h1Bold]}>Control</Text>
-					<Text style={[theme.fonts.h1Bold]}>your finances</Text>
+				<View style={{ marginBottom: 80, gap: 8 }}>
+					<Text
+						style={[
+							theme.fonts.h1Bold,
+							{ color: theme.colors.background, textAlign: "center" },
+						]}
+					>
+						Pennywise
+					</Text>
+
+					<Text
+						style={[styles.subtitle, { color: "#ebdeff", textAlign: "center" }]}
+					>
+						Power up your pennies!
+					</Text>
 				</View>
-				<Text style={[styles.subtitle, { color: theme.colors.greyTint }]}>
-					Take control of your finances, one expense at a time
-				</Text>
+
 				<Button
+					style={{ backgroundColor: "#000" }}
 					text="Get Started"
 					onPress={() => {
 						router.push("/sign-up");
@@ -64,14 +47,19 @@ export default function Index() {
 					loading={false}
 				></Button>
 			</View>
-		</SafeAreaView>
+		</ImageBackground>
 	);
 }
 
 const styles = StyleSheet.create({
 	contentContainer: {
+		position: "absolute",
+		bottom: 10,
 		marginBottom: 24,
 		gap: 12,
+		textAlign: "center",
+		width: "100%",
+		paddingHorizontal: 16,
 	},
 	subtitle: {
 		color: "#ccc",

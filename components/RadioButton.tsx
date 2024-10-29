@@ -15,7 +15,7 @@ export default function RadioButton({
 }: CustomRadioButtonProps) {
 	const { theme } = useTheme();
 
-	console.log({ label });
+	// console.log({ label });
 
 	return (
 		<TouchableOpacity

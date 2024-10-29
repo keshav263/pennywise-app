@@ -71,7 +71,7 @@ export default function Account(props: BottomSheetProps) {
 	};
 
 	const handleSave = async () => {
-		console.log({ data });
+		// console.log({ data });
 		if (data.id) {
 			// Editing an existing category
 			const action = await dispatch(
@@ -112,11 +112,11 @@ export default function Account(props: BottomSheetProps) {
 	};
 
 	useEffect(() => {
-		console.log(props.id);
-		console.log(accounts.length);
+		// console.log(props.id);
+		// console.log(accounts.length);
 		if (props.id) {
 			if (accounts.length === 0) {
-				console.log("Accounts are not yet loaded.");
+				// console.log("Accounts are not yet loaded.");
 				return;
 			}
 

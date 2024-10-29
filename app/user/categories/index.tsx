@@ -17,7 +17,7 @@ const Categories = () => {
 	);
 	const dispatch = useDispatch<AppDispatch>();
 
-	console.log(categories);
+	// console.log(categories);
 
 	useEffect(() => {
 		dispatch(getAllCategory());

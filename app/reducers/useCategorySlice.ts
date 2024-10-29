@@ -21,7 +21,7 @@ export const getAllCategory = createAsyncThunk(
 	async (_, { rejectWithValue }) => {
 		try {
 			const response = await axiosInstance.get("/category");
-			console.log(response.data);
+			// console.log(response.data);
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(

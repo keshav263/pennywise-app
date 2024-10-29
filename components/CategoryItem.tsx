@@ -9,7 +9,7 @@ import { getLighterColor } from "@/app/services/utils";
 export default function CategoryItem(props: CategoryData) {
 	const { theme } = useTheme();
 
-	console.log({ props });
+	// console.log({ props });
 
 	if (props.isAdding) {
 		return (

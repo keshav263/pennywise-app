@@ -56,7 +56,7 @@ export default function Signin() {
 				});
 			}
 		} catch (error) {
-			console.log(error);
+			// console.log(error);
 			Toast.show("An unexpected error occurred.", {
 				duration: Toast.durations.SHORT,
 				position: Toast.positions.BOTTOM,

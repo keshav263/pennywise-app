@@ -49,7 +49,7 @@ export default function Index() {
 	useEffect(() => {
 		if (accountId) {
 			if (accounts.length === 0 || accountId === "add") {
-				console.log("Accounts are not yet loaded.");
+				// console.log("Accounts are not yet loaded.");
 				return;
 			}
 

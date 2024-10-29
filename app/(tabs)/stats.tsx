@@ -36,7 +36,7 @@ export default function Stats() {
 		filteredExpenses,
 	} = getTransactionsForPeriod(incomes, expenses, selectedPeriod, currentDate);
 
-	console.log({ totalExpenses, totalIncome });
+	// console.log({ totalExpenses, totalIncome });
 
 	const handlePrev = () => {
 		if (selectedPeriod === "Day") {

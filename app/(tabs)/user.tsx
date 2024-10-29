@@ -17,7 +17,7 @@ export default function user() {
 		(state: RootState) => state.auth
 	);
 
-	console.log({ firstName, lastName, displayPicture });
+	// console.log({ firstName, lastName, displayPicture });
 
 	return (
 		<SafeAreaView>
@@ -33,7 +33,9 @@ export default function user() {
 						<Image
 							style={{ height: 50, width: 50, borderRadius: 16 }}
 							source={{
-								uri: displayPicture,
+								uri:
+									displayPicture ||
+									"https://www.gravatar.com/avatar/?d=identicon",
 							}}
 						/>
 						<View style={{ gap: 2 }}>

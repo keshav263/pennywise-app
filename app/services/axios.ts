@@ -1,33 +1,35 @@
-// src/services/axiosInstance.ts
-
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 
+// List of routes where the token shouldn't be attached
+const excludedRoutes = ["/auth/login", "/auth/register"];
+
 const axiosInstance = axios.create({
-	baseURL: "http://localhost:8080/api/v1", // Replace with your base URL
+	baseURL: "http://localhost:8080/api/v1", // your base URL here
 });
 
-export const configureAxios = (token: string | null) => {
-	axiosInstance.interceptors.request.use(
-		(config) => {
-			// List of routes that should not include the Authorization header
-			const excludedRoutes = ["/auth/login", "/auth/register"];
+// Add a request interceptor
+axiosInstance.interceptors.request.use(
+	async (config) => {
+		// Check if the request URL is in the excluded routes
+		const isExcluded = excludedRoutes.some((route) =>
+			config.url?.includes(route)
+		);
 
-			// Check if the request URL matches any of the excluded routes
-			const isExcludedRoute = excludedRoutes.some((route) =>
-				config.url?.includes(route)
-			);
-
-			// If not excluded, add the Authorization header
-			if (token && !isExcludedRoute) {
+		if (!isExcluded) {
+			// Attach the token if the route is not in excludedRoutes
+			const token = await AsyncStorage.getItem("token"); // Replace with your token storage logic
+			if (token) {
 				config.headers.Authorization = `Bearer ${token}`;
 			}
-
-			return config;
-		},
-		(error) => {
-			return Promise.reject(error);
 		}
-	);
-};
+
+		return config;
+	},
+	(error) => {
+		// Handle request errors
+		return Promise.reject(error);
+	}
+);
 
 export default axiosInstance;

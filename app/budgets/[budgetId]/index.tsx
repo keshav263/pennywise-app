@@ -30,7 +30,7 @@ import { router, useLocalSearchParams } from "expo-router";
 
 export default function index() {
 	const { budgetId } = useLocalSearchParams();
-	console.log({ budgetId });
+	// console.log({ budgetId });
 	const { theme } = useTheme();
 	const categories = useSelector(
 		(state: RootState) => state.category.categories
@@ -55,8 +55,8 @@ export default function index() {
 	useEffect(() => {
 		if (budgetId !== "add") {
 			const budget = budgets.find((b) => b.id.toString() === budgetId);
-			console.log({ budgets });
-			console.log({ budget });
+			// console.log({ budgets });
+			// console.log({ budget });
 			if (budget) {
 				setBudgetData({
 					id: budget.id.toString(),
@@ -94,18 +94,6 @@ export default function index() {
 	};
 
 	const onSave = async () => {
-		console.log(
-			JSON.stringify(
-				{
-					budgetId,
-					month: budgetData.month,
-					totalLimit: budgetData.totalLimit,
-					categoryLimits: budgetData.categoryLimits,
-				},
-				null,
-				2
-			)
-		);
 		if (budgetId === "add") {
 			// Add new budget
 

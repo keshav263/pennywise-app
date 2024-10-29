@@ -40,7 +40,7 @@ export default function Signup() {
 				});
 				router.push("/");
 			} else if (registerUser.rejected.match(action)) {
-				console.log(action.payload);
+				// console.log(action.payload);
 				// Access the error message from action.payload
 				const errorMessage = action.payload as string;
 				return Toast.show(errorMessage || "Something went wrong.", {

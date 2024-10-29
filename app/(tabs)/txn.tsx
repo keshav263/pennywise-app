@@ -74,13 +74,13 @@ const index = () => {
 
 	useEffect(() => {
 		if (transactionId) {
-			console.log({ transactionId });
-			console.log({ transactionType });
+			// console.log({ transactionId });
+			// console.log({ transactionType });
 			if (transactionType === "INCOME") {
 				let income = incomes.find(
 					(i: TransactionData) => i.id.toString() === transactionId
 				);
-				console.log({ income });
+				// console.log({ income });
 				if (income) {
 					const account =
 						accounts.find((acc) => acc.id === income.account) || accounts[0];
@@ -96,7 +96,7 @@ const index = () => {
 				const expense = expenses.find(
 					(e: TransactionData) => e.id.toString() === transactionId
 				);
-				console.log({ expense });
+				// console.log({ expense });
 				if (expense) {
 					const account =
 						accounts.find((acc) => acc.id === expense.account) || accounts[0];
@@ -128,7 +128,7 @@ const index = () => {
 
 	const onChangeDate = (selectedDate: Date | undefined) => {
 		setShowDatePicker(false);
-		console.log({ selectedDate });
+		// console.log({ selectedDate });
 		if (selectedDate) {
 			// Format the selected date in YYYY-MM-DD format
 			const currentDate = selectedDate.toISOString().split("T")[0];
@@ -141,11 +141,11 @@ const index = () => {
 
 	const onChangeTime = (selectedTime: Date | undefined) => {
 		setShowTimePicker(false);
-		console.log({ selectedTime });
+		// console.log({ selectedTime });
 		if (selectedTime) {
 			// Format the selected time in HH:mm:ss format
 			const currentTime = selectedTime.toTimeString().split(" ")[0];
-			console.log(currentTime);
+			// console.log(currentTime);
 
 			setData((prevData) => ({
 				...prevData,
@@ -155,7 +155,7 @@ const index = () => {
 	};
 
 	const handleSave = async () => {
-		console.log(JSON.stringify(data, null, 2));
+		// console.log(JSON.stringify(data, null, 2));
 
 		try {
 			if (data.type === "EXPENSE") {

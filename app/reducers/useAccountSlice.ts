@@ -85,7 +85,7 @@ export const getAllAccounts = createAsyncThunk(
 	async (_, { rejectWithValue }) => {
 		try {
 			const response = await axiosInstance.get("/user/accounts");
-			console.log(response.data);
+			// console.log(response.data);
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -115,7 +115,7 @@ const accountSlice = createSlice({
 					balance + (type === "INCOME" ? transactionAmount : -transactionAmount)
 				).toString(); // Convert back to string
 			}
-			console.log({ acc });
+			// console.log({ acc });
 		},
 		updateTransaction: (
 			state,

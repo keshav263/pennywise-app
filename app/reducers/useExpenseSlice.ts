@@ -96,8 +96,10 @@ export const getAllExpense = createAsyncThunk(
 	async (_, { rejectWithValue, dispatch }) => {
 		try {
 			const response = await axiosInstance.get("/expense");
+			// console.log(JSON.stringify(response.data, null, 2));
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
+			console.log(error);
 			return rejectWithValue(
 				error.response?.data?.message || "Failed to get expenses"
 			);

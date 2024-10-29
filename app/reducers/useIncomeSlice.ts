@@ -83,7 +83,7 @@ export const getAllIncome = createAsyncThunk(
 				0
 			);
 
-			console.log({ totalIncomes });
+			// console.log({ totalIncomes });
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(

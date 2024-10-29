@@ -33,7 +33,7 @@ import { getLighterColor } from "@/app/services/utils";
 import { AppDispatch, RootState } from "@/app/store";
 const index = () => {
 	const { transactionId = "add" } = useLocalSearchParams();
-	console.log({ transactionId });
+	// console.log({ transactionId });
 	const { theme } = useTheme();
 
 	const dispatch = useDispatch<AppDispatch>();
@@ -68,7 +68,7 @@ const index = () => {
 
 	const onChangeDate = (selectedDate: Date | undefined) => {
 		setShowDatePicker(false);
-		console.log({ selectedDate });
+		// console.log({ selectedDate });
 		if (selectedDate) {
 			// Format the selected date in YYYY-MM-DD format
 			const currentDate = selectedDate.toISOString().split("T")[0];
@@ -81,11 +81,11 @@ const index = () => {
 
 	const onChangeTime = (selectedTime: Date | undefined) => {
 		setShowTimePicker(false);
-		console.log({ selectedTime });
+		// console.log({ selectedTime });
 		if (selectedTime) {
 			// Format the selected time in HH:mm:ss format
 			const currentTime = selectedTime.toTimeString().split(" ")[0];
-			console.log(currentTime);
+			// console.log(currentTime);
 
 			setData((prevData) => ({
 				...prevData,
@@ -95,7 +95,7 @@ const index = () => {
 	};
 
 	const handleSave = async () => {
-		console.log(JSON.stringify(data, null, 2));
+		// console.log(JSON.stringify(data, null, 2));
 
 		try {
 			if (data.type === "EXPENSE") {

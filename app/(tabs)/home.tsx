@@ -22,13 +22,20 @@ import { getAllIncome } from "../reducers/useIncomeSlice";
 import { getAllAccounts } from "../reducers/useAccountSlice";
 import { getAllCategory } from "../reducers/useCategorySlice";
 import { getAllBudgets } from "../reducers/useBudgetSlice";
+import { getUser } from "../reducers/useAuthSlice";
 
 const { width: screenWidth } = Dimensions.get("window");
 
 export default function Home() {
 	const { theme } = useTheme();
 	// Extracting the name from the Redux store
-	const { firstName } = useSelector((state: RootState) => state.auth);
+	const {
+		firstName,
+		lastName,
+		displayPicture,
+		status: ues,
+		isUserDetailsFetched,
+	} = useSelector((state: RootState) => state.auth);
 	const { balance } = useSelector((state: RootState) => state.user);
 	const {
 		expenses,
@@ -64,24 +71,34 @@ export default function Home() {
 	);
 
 	useEffect(() => {
-		if (!isExpensesFetched) {
+		if (!isUserDetailsFetched && ues === "idle") {
+			console.log("Fetched user details");
+			dispatch(getUser());
+		}
+
+		if (!isCategoriesFetched && cs === "idle") {
+			console.log("Categories fetched");
+			dispatch(getAllCategory());
+		}
+
+		if (!isExpensesFetched && es === "idle") {
+			console.log("Expenses fetched");
 			dispatch(getAllExpense());
 		}
 
-		if (!isIncomesFetched) {
+		if (!isIncomesFetched && is === "idle") {
+			console.log("Income fetched");
 			dispatch(getAllIncome());
 		}
 
-		if (!isAccountsFetched) {
+		if (!isAccountsFetched && aes === "idle") {
+			console.log("Accounts fetched");
 			dispatch(getAllAccounts());
 		}
 
-		if (!isBudgetsFetched) {
+		if (!isBudgetsFetched && bs === "idle") {
+			console.log("Budgets fetched");
 			dispatch(getAllBudgets());
-		}
-
-		if (!isCategoriesFetched) {
-			dispatch(getAllCategory());
 		}
 	}, [
 		dispatch,
@@ -97,7 +114,8 @@ export default function Home() {
 		is === "loading" ||
 		aes === "loading" ||
 		cs === "loading" ||
-		bs === "loading"
+		bs === "loading" ||
+		ues === "loading"
 	) {
 		return (
 			<SafeAreaView
@@ -135,14 +153,18 @@ export default function Home() {
 							<Image
 								style={{ height: 50, width: 50, borderRadius: 16 }}
 								source={{
-									uri: "https://xsgames.co/randomusers/avatar.php?g=female",
+									uri:
+										displayPicture ||
+										"https://www.gravatar.com/avatar/?d=identicon",
 								}}
 							/>
 							<View style={{ gap: 2 }}>
 								<Text style={[theme.fonts.subtitle, { color: "#fff" }]}>
-									Lukas
+									{firstName}
 								</Text>
-								<Text style={[theme.fonts.body, { color: "#fff" }]}>*0456</Text>
+								<Text style={[theme.fonts.body, { color: "#fff" }]}>
+									{lastName}
+								</Text>
 							</View>
 						</View>
 						<View

@@ -1,26 +1,47 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
-import axiosInstance, { configureAxios } from "../services/axios";
+import axiosInstance from "../services/axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getAllCategory } from "./useCategorySlice";
 
 export interface UserState {
 	firstName: string;
 	lastName: string;
-	token: string;
 	email: string;
 	displayPicture: string;
-	status: "idle" | "loading" | "succeeded" | "failed";
 }
 
-const initialState: UserState = {
+const initialState = {
 	firstName: "",
 	lastName: "",
 	token: "",
 	email: "",
 	displayPicture: "",
 	status: "idle",
+	isUserDetailsFetched: false,
 };
+
+export const uploadProfilePicture = createAsyncThunk(
+	"user/uploadProfilePicture",
+	async (file: File, thunkAPI) => {
+		try {
+			const formData = new FormData();
+			formData.append("file", file); // Assuming backend expects the field to be named "file"
+
+			const response = await axiosInstance.post("/user/upload", formData, {
+				headers: {
+					"Content-Type": "multipart/form-data",
+				},
+			});
+
+			// console.log(response.data);
+			return response.data; // Assuming the response returns updated user profile picture URL
+		} catch (error: any) {
+			// console.log(error);
+			return thunkAPI.rejectWithValue(error.response.data.message);
+		}
+	}
+);
 
 export const updateUserDetails = createAsyncThunk(
 	"user/updateUserDetails",
@@ -37,10 +58,10 @@ export const updateUserDetails = createAsyncThunk(
 				"/user/update-details",
 				userData
 			);
-			console.log(response.data);
+			// console.log(response.data);
 			return response.data; // Assuming the response returns updated user details
 		} catch (error: any) {
-			console.log(error);
+			// console.log(error);
 			return thunkAPI.rejectWithValue(error.response.data.message);
 		}
 	}
@@ -49,8 +70,6 @@ export const updateUserDetails = createAsyncThunk(
 export const getUser = createAsyncThunk("user/getUser", async (_, thunkAPI) => {
 	try {
 		const response = await axiosInstance.get("user/get-details");
-		console.log(response.data);
-		// thunkAPI.dispatch(getAllCategory());
 		return response.data;
 	} catch (error: any) {
 		return thunkAPI.rejectWithValue(error.response.data.message);
@@ -70,10 +89,10 @@ export const registerUser = createAsyncThunk(
 	) => {
 		try {
 			const response = await axiosInstance.post("/auth/register", userData);
-			console.log(response.data);
+			// console.log(response.data);
 			return response.data; // Assuming the response returns user details including token
 		} catch (error: any) {
-			console.log(error);
+			// console.log(error);
 			return thunkAPI.rejectWithValue(error.response.data.message);
 		}
 	}
@@ -86,7 +105,7 @@ export const loginUser = createAsyncThunk(
 			const response = await axiosInstance.post("/auth/login", data);
 			return response.data; // Assuming the response returns user details including token
 		} catch (error: any) {
-			console.log(error);
+			// console.log(error);
 			return thunkAPI.rejectWithValue(error.response.data.message);
 		}
 	}
@@ -119,6 +138,7 @@ const userSlice = createSlice({
 				state.firstName = action.payload.firstName;
 				state.lastName = action.payload.lastName;
 				state.displayPicture = action.payload.displayPicture;
+				state.isUserDetailsFetched = true;
 			})
 			.addCase(getUser.rejected, (state, action) => {
 				state.status = "failed";
@@ -132,7 +152,7 @@ const userSlice = createSlice({
 				state.status = "succeeded";
 				state.token = action.payload.token;
 
-				configureAxios(action.payload.token);
+				// configureAxios(action.payload.token);
 				AsyncStorage.setItem("token", action.payload.token);
 			})
 			.addCase(registerUser.rejected, (state, action) => {
@@ -147,7 +167,7 @@ const userSlice = createSlice({
 				state.status = "succeeded";
 				state.token = action.payload.token;
 				AsyncStorage.setItem("token", action.payload.token);
-				configureAxios(action.payload.token);
+				// configureAxios(action.payload.token);
 			})
 			.addCase(loginUser.rejected, (state, action) => {
 				state.status = "failed";
@@ -162,11 +182,25 @@ const userSlice = createSlice({
 				state.firstName = action.payload.firstName;
 				state.lastName = action.payload.lastName;
 				state.email = action.payload.email;
-				console.log("User details updated successfully");
+				// console.log("User details updated successfully");
 			})
 			.addCase(updateUserDetails.rejected, (state, action) => {
 				state.status = "failed";
-				console.log("Failed to update user details");
+				// console.log("Failed to update user details");
+			});
+
+		builder
+			.addCase(uploadProfilePicture.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(uploadProfilePicture.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				state.displayPicture = action.payload.imageUrl;
+				// console.log("Display picture updated");
+			})
+			.addCase(uploadProfilePicture.rejected, (state, action) => {
+				state.status = "failed";
+				// console.log("Failed to update display picture");
 			});
 	},
 });

@@ -105,7 +105,7 @@ export default function Index() {
 			? ["#ff6c00"] // Color for spent when budget is exhausted
 			: ["#ff6c00", "#e0e0e0"]; // Two colors for spent and remaining
 
-	console.log({ series });
+	// console.log({ series });
 
 	return (
 		<SafeAreaView style={{ paddingHorizontal: 16, flex: 1 }}>
@@ -185,7 +185,7 @@ export default function Index() {
 				<FlatList
 					data={Object.entries(budgetData.categoryLimits)}
 					renderItem={({ item }) => {
-						console.log({ item });
+						// console.log({ item });
 						const category: CategoryData = categories.find(
 							(cat) => cat.id.toString() === item[0]
 						);
