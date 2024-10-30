@@ -234,9 +234,10 @@ export default function Account(props: BottomSheetProps) {
 								label={"Current Balance"}
 								placeholder="0"
 								value={data.balance.toString()}
-								onChangeText={(balance) =>
-									setData({ ...data, balance: balance.toString() })
-								}
+								onChangeText={(balance) => {
+									const numericAmount = balance.replace(/[^0-9]/g, "");
+									setData({ ...data, balance: numericAmount });
+								}}
 								style={{
 									backgroundColor: "transparent",
 									borderBottomWidth: 0,

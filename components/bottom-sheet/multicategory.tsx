@@ -146,7 +146,7 @@ export default function MultiCategory(props: BottomSheetProps) {
 									}}
 								>
 									<View style={{ flexDirection: "row", alignItems: "center" }}>
-										<FontAwesome
+										<AntDesign
 											name={item.icon}
 											size={24}
 											color={item.color}

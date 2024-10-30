@@ -14,8 +14,8 @@ import Toast from "react-native-root-toast";
 export default function Signin() {
 	const { theme } = useTheme();
 	const [passwordVisible, setPasswordVisible] = useState(false);
-	const [email, setEmail] = useState("johnnydoe@gmail.com");
-	const [password, setPassword] = useState("qwerty123");
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
 	const dispatch = useDispatch<AppDispatch>();
 	const { status } = useSelector((state: RootState) => state.auth);
 
@@ -27,6 +27,16 @@ export default function Signin() {
 				position: Toast.positions.BOTTOM,
 				backgroundColor: "red",
 				textColor: "white",
+			});
+			return;
+		}
+
+		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email format check
+
+		if (!emailRegex.test(email)) {
+			Toast.show("Please enter a valid email address", {
+				duration: Toast.durations.SHORT,
+				position: Toast.positions.BOTTOM,
 			});
 			return;
 		}

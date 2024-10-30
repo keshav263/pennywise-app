@@ -20,7 +20,7 @@ import Header from "@/components/Header";
 import PieChart from "react-native-pie-chart";
 import { BudgetData, CategoryLimits } from "@/app/reducers/useBudgetSlice";
 import { router, useLocalSearchParams } from "expo-router";
-import { FontAwesome } from "@expo/vector-icons";
+import { AntDesign, FontAwesome } from "@expo/vector-icons";
 import { CategoryData } from "@/app/reducers/useCategorySlice";
 import { FAB } from "react-native-paper";
 
@@ -150,12 +150,12 @@ export default function Index() {
 							</View>
 						</View>
 						<View style={styles.chartContainer}>
-							<PieChart
+							{/* <PieChart
 								widthAndHeight={100}
 								series={series}
 								sliceColor={sliceColor}
 								coverRadius={0.7}
-							/>
+							/> */}
 						</View>
 					</View>
 				</View>
@@ -213,7 +213,7 @@ export default function Index() {
 											width: 40,
 										}}
 									>
-										<FontAwesome
+										<AntDesign
 											name={category.icon}
 											size={24}
 											color={category.color}

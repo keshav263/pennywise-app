@@ -487,18 +487,29 @@ const index = () => {
 					>
 						<FontAwesome name="rupee" size={24} color={data.category.color} />
 					</View>
-					<View style={{ gap: 2, marginLeft: 15 }}>
+					<View
+						style={{
+							gap: 2,
+							marginLeft: 15,
+
+							width: "100%",
+						}}
+					>
 						<Text style={[theme.fonts.tinyRegular]}>Amount</Text>
 						<TextInput
 							placeholder="0"
 							value={data.amount.toString()}
-							onChangeText={(amount) => setData({ ...data, amount })}
+							onChangeText={(amount) => {
+								// Remove any non-numeric characters
+								const numericAmount = amount.replace(/[^0-9]/g, "");
+								setData({ ...data, amount: numericAmount });
+							}}
 							style={{
-								// backgroundColor: "red",
 								borderBottomWidth: 0,
 								width: "100%",
 								fontSize: 24,
 							}}
+							keyboardType="numeric" // Opens numeric keypad on mobile
 						/>
 					</View>
 				</View>
@@ -511,7 +522,7 @@ const index = () => {
 					}}
 				>
 					<View style={{ alignItems: "center", width: "10%" }}>
-						<Entypo
+						<AntDesign
 							name={data.category.icon}
 							size={24}
 							color={data.category.color}

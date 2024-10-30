@@ -122,6 +122,13 @@ export default function account() {
 				<AccountItem
 					name="Cash"
 					balance={accounts.find((acc) => acc.name === "Cash")?.balance}
+					onPress={() => {
+						router.push(
+							`/account/${
+								accounts.find((acc) => acc.name === "Cash")?.id
+							}` as Href
+						);
+					}}
 				/>
 			</View>
 

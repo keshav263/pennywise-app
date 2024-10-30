@@ -71,9 +71,11 @@ export default function Category(props: BottomSheetProps) {
 					<FlatList
 						data={categories}
 						numColumns={4}
-						columnWrapperStyle={{
-							justifyContent: "space-between",
-						}}
+						columnWrapperStyle={
+							{
+								// justifyContent: "space-between",
+							}
+						}
 						contentContainerStyle={{ gap: 12 }}
 						renderItem={({ item }) => {
 							return (

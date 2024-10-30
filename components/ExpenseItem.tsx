@@ -55,7 +55,7 @@ export default function ExpenseItem(props: ExpenseProps) {
 					justifyContent: "center",
 				}}
 			>
-				<FontAwesome
+				<AntDesign
 					name={props.item.category.icon}
 					color={props.item.category.color}
 					size={25}

@@ -5,14 +5,15 @@ import { router } from "expo-router";
 import { useDispatch } from "react-redux";
 import { getUser } from "./reducers/useAuthSlice";
 import { AppDispatch } from "./store";
+import { useTheme } from "@/ThemeContext";
 
 const Index = () => {
 	const dispatch = useDispatch<AppDispatch>();
+	const { theme } = useTheme();
 
 	useEffect(() => {
 		const fetchData = async () => {
 			const token = await AsyncStorage.getItem("token");
-
 			if (token) {
 				try {
 					// Dispatch the getUser action to fetch user details
@@ -24,6 +25,7 @@ const Index = () => {
 						router.replace("/default");
 					}
 				} catch (error) {
+					console.log({ error });
 					router.replace("/default");
 				}
 			} else {
@@ -42,7 +44,7 @@ const Index = () => {
 				flex: 1,
 			}}
 		>
-			<ActivityIndicator color="red" />
+			<ActivityIndicator size="large" color={theme.colors.primary} />
 		</View>
 	);
 };

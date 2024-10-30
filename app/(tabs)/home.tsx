@@ -13,7 +13,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store";
 import { useTheme } from "@/ThemeContext";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { FontAwesome, Ionicons } from "@expo/vector-icons";
+import { AntDesign, FontAwesome, Ionicons } from "@expo/vector-icons";
 import HomeCoverButton from "@/components/HomeCoverButton";
 import { Href, router } from "expo-router";
 import { formatBalance, getLighterColor } from "../services/utils";
@@ -314,7 +314,7 @@ export default function Home() {
 										justifyContent: "center",
 									}}
 								>
-									<FontAwesome
+									<AntDesign
 										name={item.category.icon}
 										color={item.category.color}
 										size={35}

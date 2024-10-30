@@ -35,14 +35,9 @@ export default function Index() {
 				}}
 				ListEmptyComponent={
 					<View style={[styles.emptyContainer, { width: listWidth }]}>
-						<Text style={[theme.fonts.h5Regular]}>No budgets yet</Text>
-						<TextButton
-							loading={false}
-							text="Set up"
-							onPress={() => {
-								router.push("/budgets/add");
-							}}
-						></TextButton>
+						<Text style={{ color: "#888", marginTop: 10 }}>
+							No expenses yet
+						</Text>
 					</View>
 				}
 			/>

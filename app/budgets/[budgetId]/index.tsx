@@ -27,6 +27,7 @@ import { formatDateToMonthYear } from "@/app/services/utils";
 import MultiCategorySheet from "@/components/bottom-sheet/multicategory";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { router, useLocalSearchParams } from "expo-router";
+import MonthYearPicker from "@/components/MonthYearPicker";
 
 export default function index() {
 	const { budgetId } = useLocalSearchParams();
@@ -68,10 +69,10 @@ export default function index() {
 		}
 	}, [budgetId]);
 
-	const handleConfirmDate = (date: Date) => {
+	const handleConfirmDate = (month: string, year: string) => {
 		setBudgetData((prev) => ({
 			...prev,
-			month: date.toISOString().slice(0, 7),
+			month: `${year}-${month.padStart(2, "0")}`, // Formats month to ensure two digits
 		}));
 		setShowDatePicker(false);
 	};
@@ -198,6 +199,7 @@ export default function index() {
 					<TextInput
 						value={formatDateToMonthYear(budgetData.month)}
 						onFocus={() => setShowDatePicker(true)}
+						onPress={() => setShowDatePicker(true)}
 						style={{ fontSize: 18, flex: 1 }}
 						placeholder="Month, Year"
 					/>
@@ -303,9 +305,8 @@ export default function index() {
 				}}
 			></Button>
 
-			<DateTimePickerModal
+			<MonthYearPicker
 				isVisible={showDatePicker}
-				mode="date"
 				onConfirm={handleConfirmDate}
 				onCancel={() => setShowDatePicker(false)}
 			/>

@@ -73,54 +73,28 @@ const colors = [
 ];
 
 const icons = [
-	"home",
-	"search",
-	"user",
-	"envelope",
-	"star",
-	"heart",
-	"plus",
-	"minus",
-	"check",
-	"times",
-	"arrow-left",
-	"arrow-right",
-	"arrow-up",
-	"arrow-down",
-	"cog",
-	"calendar",
-	"trash",
-	"print",
-	"download",
-	"upload",
-	"facebook",
-	"twitter",
-	"instagram",
-	"linkedin",
-	"youtube",
-	"google-plus",
-	"pinterest",
-	"reddit",
-	"dribbble",
-	"github",
-	"camera",
-	"video-camera",
-	"music",
-	"headphones",
-	"microphone",
-	"image",
-	"play-circle",
-	"pause-circle",
-	"stop-circle",
-	"map-marker",
-	"location-arrow",
-	"phone",
-	"envelope-open",
-	"lock",
-	"unlock",
-	"tag",
-	"shopping-cart",
-	"info-circle",
+	"shoppingcart", // Groceries, shopping
+	"home", // Rent or home-related expenses
+	"car", // Transport
+	"wallet", // General expenses, wallet
+	"creditcard", // Card payments
+	"tagso", // Discounts or deals
+	"gift", // Gifts or donations
+	"calendar", // Calendar for scheduled expenses
+	"phone", // Mobile or phone expenses
+	"tool", // Maintenance or repairs
+	"camerao", // Photography or media expenses
+	"rest", // Restaurant or dining
+	"hearto", // Health or wellness
+	"medicinebox", // Medical or health-related
+	"pushpino", // Office or stationery
+	"rocket1", // Travel or transportation,
+	"smileo", // Salary or rewards
+	"like2", // Interests or passive income
+	"bank", // Bank or financial sources
+	"customerservice",
+	"picture",
+	"wifi",
 ];
 
 export default function Index() {
@@ -333,7 +307,7 @@ export default function Index() {
 							}}
 							onPress={() => handleIconSelection(icon)}
 						>
-							<FontAwesome name={icon} size={26} color={theme.colors.dark} />
+							<AntDesign name={icon} size={26} color={theme.colors.dark} />
 						</TouchableOpacity>
 					))}
 				</View>

@@ -55,7 +55,7 @@ export default function IncomeItem(props: IncomeProps) {
 					justifyContent: "center",
 				}}
 			>
-				<FontAwesome
+				<AntDesign
 					name={props.item.category.icon}
 					color={props.item.category.color}
 					size={25}

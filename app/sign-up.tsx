@@ -14,17 +14,51 @@ import Toast from "react-native-root-toast";
 export default function Signup() {
 	const { theme } = useTheme();
 	const [passwordVisible, setPasswordVisible] = useState(false);
-	const [firstName, setFirstName] = useState("Jonny");
+	const [firstName, setFirstName] = useState("");
 	const dispatch = useDispatch<AppDispatch>();
-	const [lastName, setLastName] = useState("Doe");
-	const [email, setEmail] = useState("johnnydoe@gmail.com");
-	const [password, setPassword] = useState("qwerty123");
+	const [lastName, setLastName] = useState("");
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
 	const { status } = useSelector((state: RootState) => state.auth); // Access user state
 
 	const handleSignup = async () => {
-		// Basic validation
+		const nameRegex = /^[A-Za-z]+$/; // Only alphabets
+		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email format check
+
 		if (!firstName || !lastName || !email || !password) {
 			Toast.show("Please enter all the details", {});
+			return;
+		}
+
+		if (!nameRegex.test(firstName)) {
+			Toast.show("First name should contain only alphabets", {
+				duration: Toast.durations.SHORT,
+				position: Toast.positions.BOTTOM,
+			});
+			return;
+		}
+
+		if (!nameRegex.test(lastName)) {
+			Toast.show("Last name should contain only alphabets", {
+				duration: Toast.durations.SHORT,
+				position: Toast.positions.BOTTOM,
+			});
+			return;
+		}
+
+		if (!emailRegex.test(email)) {
+			Toast.show("Please enter a valid email address", {
+				duration: Toast.durations.SHORT,
+				position: Toast.positions.BOTTOM,
+			});
+			return;
+		}
+
+		if (password.length < 6) {
+			Toast.show("Password should be at least 6 characters long", {
+				duration: Toast.durations.SHORT,
+				position: Toast.positions.BOTTOM,
+			});
 			return;
 		}
 

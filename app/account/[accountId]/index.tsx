@@ -11,6 +11,8 @@ import AccountSheet from "@/components/bottom-sheet/account";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { TransactionData } from "@/app/reducers/useExpenseSlice";
 import IncomeItem from "@/components/IncomeItem";
+import TransactionItem from "@/components/TransactionItem";
+import { formatBalance } from "@/app/services/utils";
 
 export default function Index() {
 	const { accountId } = useLocalSearchParams();
@@ -82,10 +84,17 @@ export default function Index() {
 	const renderHeader = () => (
 		<View style={styles.headerContainer}>
 			<Text style={theme.fonts.captionMedium}>Available Balance</Text>
-			<Text style={theme.fonts.smallTitleRegular}>{data.balance}</Text>
+			<Text style={theme.fonts.smallTitleRegular}>
+				{formatBalance(parseFloat(data.balance))}
+			</Text>
 			<Text style={theme.fonts.tinyRegular}>
 				Incorrect balance?{" "}
-				<Text style={[theme.fonts.tinyMedium, { color: theme.colors.primary }]}>
+				<Text
+					onPress={() => {
+						bottomSheetModalRef.current?.present();
+					}}
+					style={[theme.fonts.tinyMedium, { color: theme.colors.primary }]}
+				>
 					Edit
 				</Text>{" "}
 			</Text>
@@ -117,7 +126,7 @@ export default function Index() {
 				data={transactions}
 				contentContainerStyle={styles.flatListContentContainer}
 				keyExtractor={(item) => item.id.toString()}
-				renderItem={({ item }) => <IncomeItem item={item} />}
+				renderItem={({ item }) => <TransactionItem item={item} />}
 			/>
 			<AccountSheet
 				id={data.id.toString()}
