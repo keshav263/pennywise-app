@@ -85,7 +85,7 @@ export default function Index() {
 		<View style={styles.headerContainer}>
 			<Text style={theme.fonts.captionMedium}>Available Balance</Text>
 			<Text style={theme.fonts.smallTitleRegular}>
-				{formatBalance(parseFloat(data.balance))}
+				{formatBalance(parseFloat(data.balance || 0))}
 			</Text>
 			<Text style={theme.fonts.tinyRegular}>
 				Incorrect balance?{" "}
@@ -125,7 +125,7 @@ export default function Index() {
 				ListEmptyComponent={renderEmptyList}
 				data={transactions}
 				contentContainerStyle={styles.flatListContentContainer}
-				keyExtractor={(item) => item.id.toString()}
+				keyExtractor={(item) => item.id.toString() + item.type}
 				renderItem={({ item }) => <TransactionItem item={item} />}
 			/>
 			<AccountSheet

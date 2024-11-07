@@ -48,8 +48,12 @@ const index = () => {
 	const { accounts } = useSelector((state: RootState) => state.account);
 	const { categories } = useSelector((state: RootState) => state.category);
 
-	const { expenses } = useSelector((state: RootState) => state.expense);
-	const { incomes } = useSelector((state: RootState) => state.income);
+	const { expenses, status: expenseStatus } = useSelector(
+		(state: RootState) => state.expense
+	);
+	const { incomes, status: incomeStatus } = useSelector(
+		(state: RootState) => state.income
+	);
 
 	const [showDatePicker, setShowDatePicker] = useState(false);
 	const [showTimePicker, setShowTimePicker] = useState(false);
@@ -578,7 +582,7 @@ const index = () => {
 				</View>
 			</View>
 			<Button
-				loading={false}
+				loading={expenseStatus === "loading" || incomeStatus === "loading"}
 				style={{
 					position: "absolute",
 					backgroundColor: theme.colors.primary,

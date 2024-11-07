@@ -36,7 +36,7 @@ export default function Index() {
 				ListEmptyComponent={
 					<View style={[styles.emptyContainer, { width: listWidth }]}>
 						<Text style={{ color: "#888", marginTop: 10 }}>
-							No expenses yet
+							No budgets created
 						</Text>
 					</View>
 				}

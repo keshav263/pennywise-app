@@ -10,7 +10,7 @@ import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
 import Button from "@/components/Themed/Button";
-import { router } from "expo-router";
+import { Href, router } from "expo-router";
 import { FontAwesome } from "@expo/vector-icons";
 
 export default function Index() {
@@ -54,7 +54,7 @@ export default function Index() {
 const styles = StyleSheet.create({
 	contentContainer: {
 		position: "absolute",
-		bottom: 10,
+		bottom: 20,
 		marginBottom: 24,
 		gap: 12,
 		textAlign: "center",

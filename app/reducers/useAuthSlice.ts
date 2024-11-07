@@ -69,10 +69,16 @@ export const updateUserDetails = createAsyncThunk(
 
 export const getUser = createAsyncThunk("user/getUser", async (_, thunkAPI) => {
 	try {
+		// Retrieve token from AsyncStorage
+		const token = await AsyncStorage.getItem("token");
+
+		// Fetch user details from the server
 		const response = await axiosInstance.get("user/get-details");
-		return response.data;
+
+		// Include token in the returned data
+		return { ...response.data, token };
 	} catch (error: any) {
-		return thunkAPI.rejectWithValue(error.response.data.message);
+		return thunkAPI.rejectWithValue(error.response?.data?.message);
 	}
 });
 

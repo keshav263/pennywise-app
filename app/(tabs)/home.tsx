@@ -35,6 +35,7 @@ export default function Home() {
 		displayPicture,
 		status: ues,
 		isUserDetailsFetched,
+		token,
 	} = useSelector((state: RootState) => state.auth);
 	const { balance } = useSelector((state: RootState) => state.user);
 	const {
@@ -71,7 +72,13 @@ export default function Home() {
 	);
 
 	useEffect(() => {
-		if (!isUserDetailsFetched && ues === "idle") {
+		if (!token) {
+			console.log("No token");
+			return;
+		}
+
+		// cant add ues === "idle" because authReducer is already not idle when loggin in
+		if (!isUserDetailsFetched) {
 			console.log("Fetched user details");
 			dispatch(getUser());
 		}
@@ -101,6 +108,7 @@ export default function Home() {
 			dispatch(getAllBudgets());
 		}
 	}, [
+		token,
 		dispatch,
 		isExpensesFetched,
 		isIncomesFetched,
@@ -129,7 +137,7 @@ export default function Home() {
 	return (
 		<View style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			<ImageBackground
-				source={require("@/assets/images/index-cover.jpg")}
+				source={require("@/assets/images/home-cover.jpg")}
 				style={{ width: "100%" }}
 				resizeMode="cover"
 			>
@@ -270,6 +278,7 @@ export default function Home() {
 					data={expenses}
 					horizontal
 					ItemSeparatorComponent={ItemSeparator}
+					showsHorizontalScrollIndicator={false}
 					ListEmptyComponent={
 						<View
 							style={{

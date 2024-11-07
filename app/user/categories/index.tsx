@@ -15,13 +15,6 @@ const Categories = () => {
 	const categories = useSelector(
 		(state: RootState) => state.category.categories
 	);
-	const dispatch = useDispatch<AppDispatch>();
-
-	// console.log(categories);
-
-	useEffect(() => {
-		dispatch(getAllCategory());
-	}, []);
 
 	return (
 		<SafeAreaView style={{ paddingHorizontal: 16 }}>

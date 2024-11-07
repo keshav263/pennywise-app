@@ -248,12 +248,13 @@ export default function index() {
 						}}
 					/>
 					<TextInput
-						onChangeText={(text) =>
+						onChangeText={(text) => {
+							const numericAmount = text.replace(/[^0-9]/g, "");
 							setBudgetData((prev) => ({
 								...prev,
-								totalLimit: text,
-							}))
-						}
+								totalLimit: numericAmount,
+							}));
+						}}
 						value={budgetData.totalLimit}
 						style={{ fontSize: 18, flex: 1 }}
 						placeholder="Enter your limit"

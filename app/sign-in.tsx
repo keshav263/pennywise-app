@@ -14,8 +14,8 @@ import Toast from "react-native-root-toast";
 export default function Signin() {
 	const { theme } = useTheme();
 	const [passwordVisible, setPasswordVisible] = useState(false);
-	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
+	const [email, setEmail] = useState("chhapariakeshav@gmail.com");
+	const [password, setPassword] = useState("breath.263");
 	const dispatch = useDispatch<AppDispatch>();
 	const { status } = useSelector((state: RootState) => state.auth);
 
@@ -106,6 +106,7 @@ export default function Signin() {
 					onChangeText={setEmail}
 					keyboardType="email-address"
 					autoCapitalize="none"
+					autoCorrect={false}
 					style={{
 						backgroundColor: theme.colors.background,
 					}}
@@ -121,6 +122,8 @@ export default function Signin() {
 					mode="outlined"
 					secureTextEntry={!passwordVisible}
 					value={password}
+					autoCapitalize={"none"}
+					autoCorrect={false}
 					onChangeText={setPassword}
 					right={
 						<TextInput.Icon

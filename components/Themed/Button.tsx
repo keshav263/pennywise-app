@@ -6,6 +6,7 @@ import { Button as PaperButton } from "react-native-paper";
 interface ButtonProps {
 	text: string;
 	loading: boolean;
+	disabled?: boolean;
 	onPress?: () => void;
 	style?: StyleProp<ViewStyle>;
 }
@@ -15,6 +16,7 @@ export default function Button({
 	onPress,
 	loading = false,
 	style,
+	disabled = false,
 }: ButtonProps) {
 	const { theme } = useTheme();
 	return (
@@ -23,6 +25,7 @@ export default function Button({
 			mode="contained"
 			onPress={onPress}
 			loading={loading}
+			disabled={disabled}
 			style={[{ borderRadius: 12 }, style]}
 			contentStyle={{
 				paddingVertical: 6,

@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
 import { useTheme } from "@/ThemeContext";
 import { EvilIcons } from "@expo/vector-icons";
+import { formatBalance } from "@/app/services/utils";
 
 interface AccountItemProps {
 	name: string;
@@ -25,7 +26,9 @@ export default function AccountItem(props: AccountItemProps) {
 		>
 			<Text style={[theme.fonts.bodyMedium]}>{props.name}</Text>
 			<View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-				<Text style={[theme.fonts.bodyMedium]}>{props.balance}</Text>
+				<Text style={[theme.fonts.bodyMedium]}>
+					{formatBalance(props.balance)}
+				</Text>
 				<EvilIcons name="chevron-right" size={24} color="black" />
 			</View>
 		</TouchableOpacity>

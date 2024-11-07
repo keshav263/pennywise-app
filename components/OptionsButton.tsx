@@ -1,4 +1,11 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import {
+	View,
+	Text,
+	TouchableOpacity,
+	StyleSheet,
+	Platform,
+	Linking,
+} from "react-native";
 import React from "react";
 import { FontAwesome } from "@expo/vector-icons";
 import { useTheme } from "@/ThemeContext";
@@ -13,16 +20,34 @@ import { logout as logoutUser } from "@/app/reducers/useUserSlice";
 
 interface OptionData {
 	title: string;
-	route: Href;
+	route?: Href;
 	icon: keyof typeof FontAwesome.glyphMap;
+	onPress?: () => void;
 }
 
 const options: OptionData[] = [
-	{ title: "Settings", route: "/settings", icon: "cogs" },
-	{ title: "Invite a Friend", route: "/invite", icon: "user-plus" },
-	{ title: "Rate App", route: "/rate", icon: "star" },
-	{ title: "FAQs", route: "/faqs", icon: "question-circle" },
-	{ title: "About App", route: "/about", icon: "info-circle" },
+	{
+		title: "Rate App",
+		icon: "star",
+		onPress: () => {
+			const url =
+				Platform.OS === "android"
+					? "market://details?id=com.arctiq.pennywise"
+					: "itms-apps://itunes.apple.com/app/idyourappID";
+			Linking.openURL(url).catch((err) => {
+				console.error("Error opening store:", err);
+			});
+		},
+	},
+	{
+		title: "Contact Us",
+		icon: "info-circle",
+		onPress: () => {
+			Linking.openURL("mailto:arctiqlabs@gmail.com").catch((err) => {
+				console.error("Error opening email:", err);
+			});
+		},
+	},
 ];
 
 export default function AllOptions() {
@@ -48,8 +73,10 @@ export default function AllOptions() {
 		<View>
 			{options.map((option) => (
 				<TouchableOpacity
-					key={option.route as string}
-					onPress={() => handlePress(option.route)}
+					key={option.title}
+					onPress={() => {
+						option.route ? handlePress(option.route) : option.onPress?.();
+					}}
 					style={styles.optionButton}
 				>
 					<FontAwesome
