@@ -1,5 +1,11 @@
 import React, { useState } from "react";
-import { Pressable, View } from "react-native";
+import {
+	Pressable,
+	View,
+	KeyboardAvoidingView,
+	Platform,
+	ScrollView,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useTheme } from "@/ThemeContext";
@@ -13,158 +19,137 @@ import Toast from "react-native-root-toast";
 
 export default function Signin() {
 	const { theme } = useTheme();
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
 	const [passwordVisible, setPasswordVisible] = useState(false);
-	const [email, setEmail] = useState("chhapariakeshav@gmail.com");
-	const [password, setPassword] = useState("breath.263");
 	const dispatch = useDispatch<AppDispatch>();
 	const { status } = useSelector((state: RootState) => state.auth);
 
-	const handleSignin = async () => {
-		// Basic validation
+	const showToast = (message: string, options = {}) => {
+		Toast.show(message, {
+			duration: Toast.durations.SHORT,
+			position: Toast.positions.BOTTOM,
+			backgroundColor: "red",
+			textColor: "white",
+			...options,
+		});
+	};
+
+	const validateInputs = () => {
 		if (!email || !password) {
-			Toast.show("Please enter both email and password.", {
-				duration: Toast.durations.SHORT,
-				position: Toast.positions.BOTTOM,
-				backgroundColor: "red",
-				textColor: "white",
-			});
-			return;
+			showToast("Please enter both email and password.");
+			return false;
 		}
-
-		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Basic email format check
-
-		if (!emailRegex.test(email)) {
-			Toast.show("Please enter a valid email address", {
-				duration: Toast.durations.SHORT,
-				position: Toast.positions.BOTTOM,
-			});
-			return;
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+			showToast("Please enter a valid email address.");
+			return false;
 		}
+		return true;
+	};
+
+	const handleSignin = async () => {
+		if (!validateInputs()) return;
 
 		try {
-			const action = await dispatch(
-				loginUser({ email: email, password: password })
-			);
+			const action = await dispatch(loginUser({ email, password }));
 			if (loginUser.fulfilled.match(action)) {
-				Toast.show("Account logged in successfully", {
-					duration: Toast.durations.SHORT,
-					position: Toast.positions.BOTTOM,
+				showToast("Account logged in successfully", {
+					backgroundColor: "green",
 				});
 				router.push("/home");
-			} else if (loginUser.rejected.match(action)) {
-				// Access the error message from action.payload
-				const errorMessage = action.payload as string;
-				Toast.show(errorMessage || "Something went wrong.", {
-					duration: Toast.durations.SHORT,
-					position: Toast.positions.BOTTOM,
-				});
 			} else {
-				// Fallback for unexpected cases
-				Toast.show("An unexpected error occurred.", {
-					duration: Toast.durations.SHORT,
-					position: Toast.positions.BOTTOM,
-				});
+				showToast((action.payload as string) || "Something went wrong.");
 			}
-		} catch (error) {
-			// console.log(error);
-			Toast.show("An unexpected error occurred.", {
-				duration: Toast.durations.SHORT,
-				position: Toast.positions.BOTTOM,
-				backgroundColor: "red",
-				textColor: "white",
-			});
+		} catch {
+			showToast("An unexpected error occurred.");
 		}
 	};
 
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
-			<View
-				style={{
-					paddingHorizontal: 16,
-					gap: 16,
-					backgroundColor: theme.colors.background,
-					flex: 1,
-				}}
+			<KeyboardAvoidingView
+				style={{ flex: 1 }}
+				behavior={Platform.OS === "ios" ? "padding" : "height"}
 			>
-				<Pressable
-					onPress={() => {
-						router.replace("/default");
-					}}
-				>
-					<AntDesign name="back" size={24} color={theme.colors.primary} />
-				</Pressable>
-				<Text style={[theme.fonts.title, { marginTop: 16 }]}>
-					Welcome back!
-				</Text>
-				<Text style={theme.fonts.body}>Sign in to continue</Text>
+				<ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+					<View
+						style={{
+							paddingHorizontal: 16,
+							gap: 16,
+							backgroundColor: theme.colors.background,
+							flex: 1,
+						}}
+					>
+						<Pressable onPress={() => router.replace("/default")}>
+							<AntDesign name="back" size={24} color={theme.colors.primary} />
+						</Pressable>
 
-				{/* Email */}
-				<TextInput
-					placeholder="Email"
-					mode="outlined"
-					value={email}
-					onChangeText={setEmail}
-					keyboardType="email-address"
-					autoCapitalize="none"
-					autoCorrect={false}
-					style={{
-						backgroundColor: theme.colors.background,
-					}}
-					outlineStyle={{
-						borderRadius: 12,
-						borderColor: theme.colors.lightGreyTint,
-					}}
-				/>
+						<Text style={[theme.fonts.title, { marginTop: 16 }]}>
+							Welcome back!
+						</Text>
+						<Text style={theme.fonts.body}>Sign in to continue</Text>
 
-				{/* Password */}
-				<TextInput
-					placeholder="Password"
-					mode="outlined"
-					secureTextEntry={!passwordVisible}
-					value={password}
-					autoCapitalize={"none"}
-					autoCorrect={false}
-					onChangeText={setPassword}
-					right={
-						<TextInput.Icon
-							icon={passwordVisible ? "eye" : "eye-off"}
-							onPress={() => setPasswordVisible(!passwordVisible)}
+						{/* Email Input */}
+						<TextInput
+							placeholder="Email"
+							mode="outlined"
+							value={email}
+							onChangeText={setEmail}
+							keyboardType="email-address"
+							autoCapitalize="none"
+							autoCorrect={false}
+							style={{ backgroundColor: theme.colors.background }}
+							outlineStyle={{
+								borderRadius: 12,
+								borderColor: theme.colors.lightGreyTint,
+							}}
 						/>
-					}
-					style={{ backgroundColor: theme.colors.background }}
-					outlineStyle={{
-						borderRadius: 12,
-						borderColor: theme.colors.lightGreyTint,
-					}}
-				/>
 
-				{/* Signup Button */}
-				<View
-					style={{
-						gap: 12,
-						position: "absolute",
-						bottom: 12,
-						width: "100%",
-						left: 16,
-					}}
-				>
-					<Text style={[theme.fonts.body, { textAlign: "center" }]}>
-						Don't have an account?{" "}
-						<Text
-							onPress={() => {
-								router.push("/sign-up");
+						{/* Password Input */}
+						<TextInput
+							placeholder="Password"
+							mode="outlined"
+							value={password}
+							secureTextEntry={!passwordVisible}
+							onChangeText={setPassword}
+							autoCapitalize="none"
+							autoCorrect={false}
+							right={
+								<TextInput.Icon
+									icon={passwordVisible ? "eye" : "eye-off"}
+									onPress={() => setPasswordVisible(!passwordVisible)}
+								/>
+							}
+							style={{ backgroundColor: theme.colors.background }}
+							outlineStyle={{
+								borderRadius: 12,
+								borderColor: theme.colors.lightGreyTint,
+							}}
+						/>
+
+						{/* Sign In Section */}
+						<View
+							style={{
+								gap: 12,
+								position: "absolute",
+								bottom: 12,
+								width: "100%",
+								left: 16,
 							}}
 						>
-							Sign Up
-						</Text>
-					</Text>
-					<Button
-						loading={status === "loading"}
-						onPress={handleSignin}
-						text="Sign In"
-					></Button>
-				</View>
-			</View>
+							<Text style={[theme.fonts.body, { textAlign: "center" }]}>
+								Don't have an account?{" "}
+								<Text onPress={() => router.push("/sign-up")}>Sign Up</Text>
+							</Text>
+							<Button
+								loading={status === "loading"}
+								onPress={handleSignin}
+								text="Sign In"
+							/>
+						</View>
+					</View>
+				</ScrollView>
+			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);
 }

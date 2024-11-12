@@ -1,5 +1,11 @@
 import React, { useState } from "react";
-import { Pressable, View } from "react-native";
+import {
+	KeyboardAvoidingView,
+	Pressable,
+	View,
+	ScrollView,
+	Platform,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { useTheme } from "@/ThemeContext";
@@ -74,117 +80,124 @@ export default function Signup() {
 
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
-			<View style={{ paddingHorizontal: 16, gap: 16, flex: 1 }}>
-				<Pressable onPress={() => router.push("/default")}>
-					<AntDesign name="back" size={24} color={theme.colors.primary} />
-				</Pressable>
-				<Text style={[theme.fonts.title, { marginTop: 16 }]}>Get started</Text>
-				<Text style={theme.fonts.body}>Let's create your account</Text>
-
-				<TextInput
-					placeholder="First Name"
-					mode="outlined"
-					value={firstName}
-					onChangeText={setFirstName}
-					autoCorrect={false}
-					style={{ backgroundColor: theme.colors.background }}
-					outlineStyle={{
-						borderRadius: 12,
-						borderColor: theme.colors.lightGreyTint,
-					}}
-				/>
-				<TextInput
-					placeholder="Last Name"
-					mode="outlined"
-					value={lastName}
-					onChangeText={setLastName}
-					autoCorrect={false}
-					style={{ backgroundColor: theme.colors.background }}
-					outlineStyle={{
-						borderRadius: 12,
-						borderColor: theme.colors.lightGreyTint,
-					}}
-				/>
-				<TextInput
-					placeholder="Email"
-					mode="outlined"
-					value={email}
-					onChangeText={setEmail}
-					autoCorrect={false}
-					keyboardType="email-address"
-					autoCapitalize="none"
-					style={{ backgroundColor: theme.colors.background }}
-					outlineStyle={{
-						borderRadius: 12,
-						borderColor: theme.colors.lightGreyTint,
-					}}
-				/>
-				<TextInput
-					placeholder="Password"
-					mode="outlined"
-					secureTextEntry={!passwordVisible}
-					autoCorrect={false}
-					autoCapitalize={"none"}
-					value={password}
-					onChangeText={setPassword}
-					right={
-						<TextInput.Icon
-							icon={passwordVisible ? "eye" : "eye-off"}
-							onPress={() => setPasswordVisible(!passwordVisible)}
-						/>
-					}
-					outlineStyle={{
-						borderRadius: 12,
-						borderColor: theme.colors.lightGreyTint,
-					}}
-					style={{ backgroundColor: theme.colors.background }}
-				/>
-
-				{/* Checkbox and Policies */}
-				<View
-					style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}
-				>
-					<Pressable onPress={() => setIsChecked(!isChecked)}>
-						<FontAwesome
-							name={isChecked ? "check-square-o" : "square-o"}
-							size={24}
-							color={theme.colors.primary}
-						/>
-					</Pressable>
-					<Text
-						style={{
-							marginLeft: 8,
-							fontSize: 14,
-							color: theme.colors.darkTint,
-						}}
-					>
-						By signing up you agree to the{" "}
-						<Text
-							style={{ textDecorationLine: "underline" }}
-							onPress={() => router.push("/terms")}
-						>
-							Terms & Conditions
-						</Text>{" "}
-						and{" "}
-						<Text
-							style={{ textDecorationLine: "underline" }}
-							onPress={() => router.push("/privacy-policy" as Href)}
-						>
-							Privacy Policy
+			<KeyboardAvoidingView
+				style={{ flex: 1 }}
+				behavior={Platform.OS === "ios" ? "padding" : "height"}
+				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 10} // Adjust this offset as needed
+			>
+				<ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+					<View style={{ paddingHorizontal: 16, gap: 16, flex: 1 }}>
+						<Pressable onPress={() => router.push("/default")}>
+							<AntDesign name="back" size={24} color={theme.colors.primary} />
+						</Pressable>
+						<Text style={[theme.fonts.title, { marginTop: 16 }]}>
+							Get started
 						</Text>
-					</Text>
-				</View>
+						<Text style={theme.fonts.body}>Let's create your account</Text>
+
+						{/* Input fields */}
+						<TextInput
+							placeholder="First Name"
+							mode="outlined"
+							value={firstName}
+							onChangeText={setFirstName}
+							autoCorrect={false}
+							style={{ backgroundColor: theme.colors.background }}
+							outlineStyle={{
+								borderRadius: 12,
+								borderColor: theme.colors.lightGreyTint,
+							}}
+						/>
+						<TextInput
+							placeholder="Last Name"
+							mode="outlined"
+							value={lastName}
+							onChangeText={setLastName}
+							autoCorrect={false}
+							style={{ backgroundColor: theme.colors.background }}
+							outlineStyle={{
+								borderRadius: 12,
+								borderColor: theme.colors.lightGreyTint,
+							}}
+						/>
+						<TextInput
+							placeholder="Email"
+							mode="outlined"
+							value={email}
+							onChangeText={setEmail}
+							autoCorrect={false}
+							keyboardType="email-address"
+							autoCapitalize="none"
+							style={{ backgroundColor: theme.colors.background }}
+							outlineStyle={{
+								borderRadius: 12,
+								borderColor: theme.colors.lightGreyTint,
+							}}
+						/>
+						<TextInput
+							placeholder="Password"
+							mode="outlined"
+							secureTextEntry={!passwordVisible}
+							autoCorrect={false}
+							autoCapitalize={"none"}
+							value={password}
+							onChangeText={setPassword}
+							right={
+								<TextInput.Icon
+									icon={passwordVisible ? "eye" : "eye-off"}
+									onPress={() => setPasswordVisible(!passwordVisible)}
+								/>
+							}
+							outlineStyle={{
+								borderRadius: 12,
+								borderColor: theme.colors.lightGreyTint,
+							}}
+							style={{ backgroundColor: theme.colors.background }}
+						/>
+
+						{/* Checkbox and Policies */}
+						<View
+							style={{
+								flexDirection: "row",
+								alignItems: "center",
+								marginTop: 10,
+							}}
+						>
+							<Pressable onPress={() => setIsChecked(!isChecked)}>
+								<FontAwesome
+									name={isChecked ? "check-square-o" : "square-o"}
+									size={24}
+									color={theme.colors.primary}
+								/>
+							</Pressable>
+							<Text
+								style={{
+									marginLeft: 8,
+									fontSize: 14,
+									color: theme.colors.darkTint,
+								}}
+							>
+								By signing up you agree to the{" "}
+								<Text
+									style={{ textDecorationLine: "underline" }}
+									onPress={() => router.push("/terms")}
+								>
+									Terms & Conditions
+								</Text>{" "}
+								and{" "}
+								<Text
+									style={{ textDecorationLine: "underline" }}
+									onPress={() => router.push("/privacy-policy" as Href)}
+								>
+									Privacy Policy
+								</Text>
+							</Text>
+						</View>
+					</View>
+				</ScrollView>
 
 				{/* Signup Button */}
-				<View
-					style={{
-						position: "absolute",
-						bottom: 12,
-						width: "100%",
-						left: 16,
-						gap: 8,
-					}}
-				>
+				<View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
 					<Text style={[theme.fonts.body, { textAlign: "center" }]}>
 						Have an account?{" "}
 						<Text onPress={() => router.push("/sign-in")}>Sign In</Text>
@@ -196,7 +209,7 @@ export default function Signup() {
 						disabled={!isChecked}
 					/>
 				</View>
-			</View>
+			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);
 }

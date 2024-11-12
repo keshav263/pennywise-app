@@ -26,6 +26,8 @@ import { getUser } from "../reducers/useAuthSlice";
 
 const { width: screenWidth } = Dimensions.get("window");
 
+const isTablet = screenWidth > 768;
+
 export default function Home() {
 	const { theme } = useTheme();
 	// Extracting the name from the Redux store
@@ -213,7 +215,8 @@ export default function Home() {
 						style={{
 							marginTop: 40,
 							flexDirection: "row",
-							justifyContent: "space-between",
+							justifyContent: isTablet ? "flex-start" : "space-between",
+							gap: isTablet ? 16 : 0,
 						}}
 					>
 						<HomeCoverButton
@@ -234,7 +237,12 @@ export default function Home() {
 								router.push("/budgets" as Href);
 							}}
 						/>
-						<HomeCoverButton title="More" />
+						<HomeCoverButton
+							title="More"
+							onPress={() => {
+								router.push("/(tabs)/user" as Href);
+							}}
+						/>
 					</View>
 				</View>
 			</ImageBackground>

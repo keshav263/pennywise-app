@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "pennywise-441013",
+  "private_key_id": "1ace89ec5d82f0da6f18ab29b2253c75f05dc78c",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCs+leOwOxltPjT\noUcW8YJxIE/U8jtrz/629K0lHPNQ7jseVTODjvF0zC/Zjs1bQOqzdh/LIbHQaOcV\nk4aGTzUb1l5GThUI1PWivRN4284P1UkQylYRZ7GzLsPn58rP7v/d7pOHg0LPcGxV\n6Hj5ygomUNyiFoAQRWs3emu4LL+sH3teKOfFq6daSc9Wi8cvlY03+bM0UFsLptox\neSdDsDR3j15vm8hO153J7EggQ9EvmZb33OrwZjPkuMHjQ5rxMqCYvcmJCLZseyuj\nhHCsONjewbPCovbMAy4cLJOTv58xhAIAgy4ZbzfvLl9EYvZGdi490mFBhUOBaK5i\nno6thffvAgMBAAECggEAJgU8m5cSHuThUHsBiix5dG4avf6kSvVD0mkDacXsQVyr\nx+YIVaFktzxuRA6cWrNxIxMSt+5nDB0Ste5gQkNEtCKxRBjDjNZqS2Pt1MHTkC1c\nSwF+W4METxM3YlDThlLNELXw3XdfhwL5/QQFGzpqcrORW1tAuNLZVy9kX+4OD0Ha\nsPGrJZaa7v7XRxoaYSgzxfxWkC4suLuNGZ3/tkWlxMXnmyfF3yfq03mz9k6YhTjq\nfXgyrpbW6z4avd52BYI/0crCVumxUgvVaQktw5G5SrH8ym20LeMR7aYcEXhqti8P\nA1p+mPezFztr5Db0l7Vjsk25SN1DiHMj6At8nIeyyQKBgQD0A7R5VY2ldHugrSGo\nLB+3QiOt+W/AdDJJpg3KmMSmsn+5e5mt/kxB71f87S7TTCkcG+nhICZqvIZV+ctf\nln+HuoqH0Ydx+FQVYYpxtD/YbEK0OyxaRd4iT6CeeVHToSZUwtH1yfiiHsdTVlBL\n3NA7OKHH3rylU4zhl4qgYwgs9QKBgQC1eWgUGa42+IXdYB4fBtOZmsW2z/xdZ9ch\nActXMG6MLj1B4BjnPYPFSSme6+EH2AElWmZflUGEswdBK/en/h9bHqpS+peaJy5d\nfRebZhg6mzS0RtrQkQjGVbURdNeapVKeiVrQtiRtEKNFus32zRAcFAD/EIbkNFDE\nMEMsglMC0wKBgBtBLq8+twt77zMLI289Pm2hnYqZCbpdQCCpw3CVj6Fu3oVBIPEm\nLi5PJWzCsTA4mX7iP0U96gyR8g84T1bl4GiwlTiGVrKMIhghRO1eTKNHtEudMF8E\n3sLGUhJhSppwrW9aM0lYvcSd23WbdmyCxV9X+/nvDvMIWfv4iStQ5GDhAoGAcC0m\n793b+fDv1qL2m5k9raKletbgGeD5c1bHmhK/Evn2NcVPv4kf7hDGoI0QYifctXlG\n9OivQlbkMh36jaahPVMcWAS9N7XmjDWqJQ4cBgYwswtlcS1l7ivGrI68Q8TT6Fnh\ngEhHBgAV3SGW9WtW/PRElWZi66eHEW7/5wB8Ta8CgYBbEhHgYuHPc0fcxU5bKk/P\ndt7VJTZzFwRwj3j2roylLqj8IUxrCB9WCDcxWzKRWWHRippSpzTdJUN2X+H9ivTC\nDbxXlbPhXoBt9Ihb0v74UGDZ96Lw2t3MW+pJVknVL0doyr562yRkpGrFKrYvgP+b\nr2Zy/8eMk2qJP/K1gDp3sg==\n-----END PRIVATE KEY-----\n",
+  "client_email": "pennnywise-service-account@pennywise-441013.iam.gserviceaccount.com",
+  "client_id": "108220568818350015581",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/pennnywise-service-account%40pennywise-441013.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

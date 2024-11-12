@@ -206,6 +206,7 @@ export default function Account(props: BottomSheetProps) {
 								mode="flat"
 								placeholder="Name"
 								value={data.name}
+								disabled={data.name === "Cash"}
 								onChangeText={(name) => setData({ ...data, name })}
 								style={{
 									backgroundColor: "transparent",
@@ -233,6 +234,7 @@ export default function Account(props: BottomSheetProps) {
 								mode="flat"
 								label={"Current Balance"}
 								placeholder="0"
+								keyboardType="decimal-pad"
 								value={data.balance.toString()}
 								onChangeText={(balance) => {
 									const numericAmount = balance.replace(/[^0-9]/g, "");
