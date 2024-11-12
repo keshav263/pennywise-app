@@ -51,7 +51,8 @@
     "expo-image-picker": "~15.0.7",
     "@react-native-picker/picker": "2.7.5",
     "react-native-webview": "13.8.6",
-    "expo-dev-client": "~4.0.29"
+    "expo-dev-client": "~4.0.29",
+    "expo-build-properties": "~0.12.5"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
