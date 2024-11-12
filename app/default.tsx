@@ -1,20 +1,48 @@
-import {
-	View,
-	Text,
-	Image,
-	TouchableOpacity,
-	ImageBackground,
-	StyleSheet,
-} from "react-native";
-import React from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View, Text, ImageBackground, StyleSheet } from "react-native";
+import React, { useEffect } from "react";
 import { useTheme } from "@/ThemeContext";
 import Button from "@/components/Themed/Button";
-import { Href, router } from "expo-router";
-import { FontAwesome } from "@expo/vector-icons";
+import { router } from "expo-router";
+import * as Notifications from "expo-notifications";
+import * as Device from "expo-device";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+Notifications.setNotificationHandler({
+	handleNotification: async () => ({
+		shouldShowAlert: true,
+		shouldPlaySound: false,
+		shouldSetBadge: false,
+	}),
+});
 
 export default function Index() {
 	const { theme } = useTheme();
+
+	useEffect(() => {
+		const scheduleNotificationOnce = async () => {
+			const isScheduled = await AsyncStorage.getItem("notificationScheduled");
+
+			if (isScheduled !== "true" && Device.isDevice) {
+				const { status } = await Notifications.requestPermissionsAsync();
+				if (status === "granted") {
+					await Notifications.scheduleNotificationAsync({
+						content: {
+							title: "Daily Reminder",
+							body: "Have you added your expenses today?",
+						},
+						trigger: { hour: 19, minute: 0, repeats: true }, // Daily notification
+					});
+
+					await AsyncStorage.setItem("notificationScheduled", "true");
+				} else {
+					alert("Failed to get notification permissions!");
+				}
+			}
+		};
+
+		scheduleNotificationOnce();
+	}, []);
+
 	return (
 		<ImageBackground
 			source={require("@/assets/images/index-cover.png")}
@@ -64,16 +92,5 @@ const styles = StyleSheet.create({
 	subtitle: {
 		color: "#ccc",
 		fontSize: 16,
-	},
-	buttonContainer: {
-		flexDirection: "row",
-		height: 50,
-		borderRadius: 12,
-		overflow: "hidden",
-	},
-	button: {
-		width: "100%",
-		alignItems: "center",
-		justifyContent: "center",
 	},
 });
