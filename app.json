@@ -24,6 +24,7 @@
 			"permissions": ["android.permission.RECORD_AUDIO"],
 			"package": "com.arctiq.pennywise"
 		},
+
 		"web": {
 			"bundler": "metro",
 			"output": "static",
@@ -35,6 +36,16 @@
 				"expo-image-picker",
 				{
 					"photosPermission": "The app accesses your photos to let you share them with your friends."
+				}
+			],
+			[
+				"expo-build-properties",
+				{
+					"android": {
+						"enableProguardInReleaseBuilds": true,
+						"extraProguardRules": "-keep public class com.horcrux.svg.** {*;}",
+						"allowBackup": false
+					}
 				}
 			]
 		],

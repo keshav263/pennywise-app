@@ -177,7 +177,7 @@ export default function Home() {
 								</Text>
 							</View>
 						</View>
-						<View
+						{/* <View
 							style={{
 								height: 50,
 								width: 50,
@@ -190,7 +190,7 @@ export default function Home() {
 							}}
 						>
 							<Ionicons name="notifications" size={24} color="white" />
-						</View>
+						</View> */}
 					</View>
 
 					<View style={{ marginTop: "20%" }}>
