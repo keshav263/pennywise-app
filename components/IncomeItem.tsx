@@ -66,7 +66,7 @@ export default function IncomeItem(props: IncomeProps) {
 					flexDirection: "row",
 					alignItems: "center",
 					justifyContent: "space-between",
-					width: "80%",
+					flex: 1,
 				}}
 			>
 				<View style={{ gap: 6 }}>

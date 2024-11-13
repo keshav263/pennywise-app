@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Alert, FlatList } from "react-native";
+import { View, Text, TouchableOpacity, Alert } from "react-native";
 import React, { useEffect, useRef, useState } from "react";
 import { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/app/reducers/useAccountSlice";
 import PaymentModeBottomSheet from "./paymentMode";
 import Button from "../Themed/Button";
+import { FlatList } from "react-native-gesture-handler";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store";
 import { router } from "expo-router";

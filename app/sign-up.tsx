@@ -30,6 +30,12 @@ export default function Signup() {
 	const { status } = useSelector((state: RootState) => state.auth);
 
 	const handleSignup = async () => {
+		// Trim whitespace from input fields
+		const trimmedFirstName = firstName.trim();
+		const trimmedLastName = lastName.trim();
+		const trimmedEmail = email.trim();
+		const trimmedPassword = password.trim();
+
 		if (!isChecked) {
 			Toast.show(
 				"Please agree to the Terms and Privacy Policy to continue",
@@ -41,29 +47,39 @@ export default function Signup() {
 		const nameRegex = /^[A-Za-z]+$/;
 		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-		if (!firstName || !lastName || !email || !password) {
+		if (
+			!trimmedFirstName ||
+			!trimmedLastName ||
+			!trimmedEmail ||
+			!trimmedPassword
+		) {
 			Toast.show("Please enter all the details", {});
 			return;
 		}
 
-		if (!nameRegex.test(firstName) || !nameRegex.test(lastName)) {
+		if (!nameRegex.test(trimmedFirstName) || !nameRegex.test(trimmedLastName)) {
 			Toast.show("Name should contain only alphabets", {});
 			return;
 		}
 
-		if (!emailRegex.test(email)) {
+		if (!emailRegex.test(trimmedEmail)) {
 			Toast.show("Please enter a valid email address", {});
 			return;
 		}
 
-		if (password.length < 6) {
+		if (trimmedPassword.length < 6) {
 			Toast.show("Password should be at least 6 characters long", {});
 			return;
 		}
 
 		try {
 			const action = await dispatch(
-				registerUser({ firstName, lastName, email, password })
+				registerUser({
+					firstName: trimmedFirstName,
+					lastName: trimmedLastName,
+					email: trimmedEmail,
+					password: trimmedPassword,
+				})
 			);
 
 			if (registerUser.fulfilled.match(action)) {

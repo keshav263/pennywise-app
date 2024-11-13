@@ -1,6 +1,7 @@
 import {
 	Alert,
 	FlatList,
+	Platform,
 	StyleSheet,
 	Text,
 	TouchableOpacity,
@@ -109,126 +110,146 @@ export default function Index() {
 
 	return (
 		<SafeAreaView style={{ paddingHorizontal: 16, flex: 1 }}>
-			<Header route={"/budgets"} text="Budget Analysis" />
-			<View style={styles.infoContainer}>
-				<View style={{ gap: 20 }}>
-					<View style={styles.textGroup}>
-						<Text style={[theme.fonts.h5Medium]}>
-							{formatDateToMonthYear(budgetData.month)}
-						</Text>
-						<Text style={[theme.fonts.captionRegular]}>
-							Budget: {formatBalance(Number(budgetData.totalLimit))}
-						</Text>
-					</View>
-					<View
-						style={{
-							flexDirection: "row",
-							justifyContent: "space-between",
-							alignItems: "center",
-						}}
-					>
-						<View style={{ gap: 20 }}>
-							<View style={styles.textGroup}>
-								<Text
-									style={[theme.fonts.captionRegular, { textAlign: "left" }]}
+			<FlatList
+				showsVerticalScrollIndicator={false}
+				data={Object.entries(budgetData.categoryLimits)}
+				ListHeaderComponent={
+					<>
+						<Header route={"/budgets"} text="Budget Analysis" />
+						<View style={styles.infoContainer}>
+							<View style={{ gap: 20 }}>
+								<View style={styles.textGroup}>
+									<Text style={[theme.fonts.h5Medium]}>
+										{formatDateToMonthYear(budgetData.month)}
+									</Text>
+									<Text style={[theme.fonts.captionRegular]}>
+										Budget: {formatBalance(Number(budgetData.totalLimit))}
+									</Text>
+								</View>
+								<View
+									style={{
+										flexDirection: "row",
+										justifyContent: "space-between",
+										alignItems: "center",
+									}}
 								>
-									Total Spent
-								</Text>
-								<Text style={[theme.fonts.bodyMedium, { textAlign: "left" }]}>
-									{formatBalance(totalSpent)}
-								</Text>
-							</View>
-							<View style={styles.textGroup}>
-								<Text
-									style={[theme.fonts.captionRegular, { textAlign: "left" }]}
-								>
-									Budget Saved
-								</Text>
-								<Text style={[theme.fonts.bodyMedium, { textAlign: "left" }]}>
-									{formatBalance(Number(budgetData.totalLimit) - totalSpent)}
-								</Text>
-							</View>
-						</View>
-						<View style={styles.chartContainer}>
-							{/* <PieChart
+									<View style={{ gap: 20 }}>
+										<View style={styles.textGroup}>
+											<Text
+												style={[
+													theme.fonts.captionRegular,
+													{ textAlign: "left" },
+												]}
+											>
+												Total Spent
+											</Text>
+											<Text
+												style={[theme.fonts.bodyMedium, { textAlign: "left" }]}
+											>
+												{formatBalance(totalSpent)}
+											</Text>
+										</View>
+										<View style={styles.textGroup}>
+											<Text
+												style={[
+													theme.fonts.captionRegular,
+													{ textAlign: "left" },
+												]}
+											>
+												Budget Saved
+											</Text>
+											<Text
+												style={[theme.fonts.bodyMedium, { textAlign: "left" }]}
+											>
+												{formatBalance(
+													Number(budgetData.totalLimit) - totalSpent
+												)}
+											</Text>
+										</View>
+									</View>
+									<View style={styles.chartContainer}>
+										{/* <PieChart
 								widthAndHeight={100}
 								series={series}
 								sliceColor={sliceColor}
 								coverRadius={0.7}
 							/> */}
+									</View>
+								</View>
+							</View>
 						</View>
-					</View>
-				</View>
-			</View>
-			<View>
-				<View
-					style={{
-						flexDirection: "row",
-						justifyContent: "space-between",
-						alignItems: "flex-end",
-					}}
-				>
-					<Text style={[theme.fonts.h5Medium, {}]}>Included categories</Text>
-					<Text style={[theme.fonts.captionMedium, {}]}>
-						{Object.keys(budgetData.categoryLimits).length} categories
-					</Text>
-				</View>
-			</View>
-			<View
-				style={{
-					backgroundColor: "#fff",
-					padding: 18,
-					marginTop: 10,
-					borderRadius: 12,
-				}}
-			>
-				<FlatList
-					data={Object.entries(budgetData.categoryLimits)}
-					renderItem={({ item }) => {
-						// console.log({ item });
-						const category: CategoryData = categories.find(
-							(cat) => cat.id.toString() === item[0]
-						);
-
-						return (
-							<TouchableOpacity
+						<View>
+							<View
 								style={{
 									flexDirection: "row",
-									alignItems: "center",
 									justifyContent: "space-between",
-									paddingVertical: 12,
-									borderRadius: 8,
-									width: "100%", // Ensure it takes full width
-									zIndex: -1,
+									alignItems: "flex-end",
+									marginBottom: 10,
 								}}
 							>
-								<View style={{ flexDirection: "row", alignItems: "center" }}>
-									<View
-										style={{
-											backgroundColor: getLighterColor(category.color, 60),
-											justifyContent: "center",
-											alignItems: "center",
-											borderRadius: 40,
-											height: 40,
-											width: 40,
-										}}
-									>
-										<AntDesign
-											name={category.icon}
-											size={24}
-											color={category.color}
-										/>
-									</View>
+								<Text style={[theme.fonts.h5Medium, {}]}>
+									Included categories
+								</Text>
+								<Text style={[theme.fonts.captionMedium, {}]}>
+									{Object.keys(budgetData.categoryLimits).length} categories
+								</Text>
+							</View>
+						</View>
+					</>
+				}
+				contentContainerStyle={{
+					paddingBottom: Platform.OS === "android" ? 20 : 0,
+				}}
+				renderItem={({ item }) => {
+					// console.log({ item });
+					const category: CategoryData = categories.find(
+						(cat) => cat.id.toString() === item[0]
+					);
 
-									<Text style={[theme.fonts.body, { marginLeft: 8 }]}>
-										{category.name}
-									</Text>
+					return (
+						<TouchableOpacity
+							style={{
+								flexDirection: "row",
+								alignItems: "center",
+								justifyContent: "space-between",
+								paddingVertical: 12,
+
+								width: "100%", // Ensure it takes full width
+								zIndex: -1,
+
+								backgroundColor: "#fff",
+								padding: 18,
+								borderRadius: 12,
+								marginVertical: 4,
+							}}
+						>
+							<View style={{ flexDirection: "row", alignItems: "center" }}>
+								<View
+									style={{
+										backgroundColor: getLighterColor(category.color, 60),
+										justifyContent: "center",
+										alignItems: "center",
+										borderRadius: 40,
+										height: 40,
+										width: 40,
+									}}
+								>
+									<AntDesign
+										name={category.icon}
+										size={24}
+										color={category.color}
+									/>
 								</View>
-							</TouchableOpacity>
-						);
-					}}
-				/>
-			</View>
+
+								<Text style={[theme.fonts.body, { marginLeft: 8 }]}>
+									{category.name}
+								</Text>
+							</View>
+						</TouchableOpacity>
+					);
+				}}
+			/>
+
 			<FAB
 				icon="pencil"
 				style={[styles.fab, { backgroundColor: theme.colors.primary }]}

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Alert, FlatList } from "react-native";
+import { View, Text, TouchableOpacity, Alert } from "react-native";
 import React, { useEffect, useRef, useState } from "react";
 import { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
 import {
@@ -25,6 +25,7 @@ import {
 	TransactionPopulatedData,
 } from "@/app/reducers/useExpenseSlice";
 import { CategoryData } from "@/app/reducers/useCategorySlice";
+import { FlatList } from "react-native-gesture-handler";
 
 interface BottomSheetProps {
 	bottomSheetModalRef: React.RefObject<BottomSheetModal>;

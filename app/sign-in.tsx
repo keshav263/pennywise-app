@@ -36,11 +36,15 @@ export default function Signin() {
 	};
 
 	const validateInputs = () => {
-		if (!email || !password) {
+		// Trim whitespace from input fields
+		const trimmedEmail = email.trim();
+		const trimmedPassword = password.trim();
+
+		if (!trimmedEmail || !trimmedPassword) {
 			showToast("Please enter both email and password.");
 			return false;
 		}
-		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
 			showToast("Please enter a valid email address.");
 			return false;
 		}
@@ -51,7 +55,10 @@ export default function Signin() {
 		if (!validateInputs()) return;
 
 		try {
-			const action = await dispatch(loginUser({ email, password }));
+			// Use trimmed values for dispatching
+			const action = await dispatch(
+				loginUser({ email: email.trim(), password: password.trim() })
+			);
 			if (loginUser.fulfilled.match(action)) {
 				showToast("Account logged in successfully", {
 					backgroundColor: "green",

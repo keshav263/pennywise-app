@@ -1,4 +1,4 @@
-import { Platform, View, Text, FlatList, StyleSheet } from "react-native";
+import { Platform, View, Text, StyleSheet } from "react-native";
 import React from "react";
 import { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
 import { AntDesign, FontAwesome, MaterialIcons } from "@expo/vector-icons";
@@ -9,6 +9,7 @@ import { TransactionPopulatedData } from "@/app/reducers/useExpenseSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store";
 import RadioButton from "../RadioButton";
+import { FlatList } from "react-native-gesture-handler";
 
 interface PaymentModeBottomSheetProps {
 	paymentModeRef: React.RefObject<BottomSheetModal>;

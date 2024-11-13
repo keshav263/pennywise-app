@@ -114,7 +114,7 @@ export default function Stats() {
 				}}
 			>
 				<Text style={[theme.fonts.h4Medium]}>Analysis</Text>
-				<TouchableOpacity
+				{/* <TouchableOpacity
 					style={{
 						flexDirection: "row",
 						alignItems: "center",
@@ -128,7 +128,7 @@ export default function Stats() {
 						size={24}
 						color="black"
 					/>
-				</TouchableOpacity>
+				</TouchableOpacity> */}
 			</View>
 
 			<View

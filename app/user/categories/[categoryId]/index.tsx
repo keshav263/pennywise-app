@@ -5,6 +5,7 @@ import {
 	StyleSheet,
 	ScrollView,
 	Alert,
+	Dimensions,
 } from "react-native";
 import React, { useState, useEffect } from "react";
 import { router, useLocalSearchParams } from "expo-router";
@@ -22,6 +23,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store";
 import { getLighterColor } from "@/app/services/utils";
 import Header from "@/components/Header";
+import Toast from "react-native-root-toast";
+
+const { width } = Dimensions.get("window");
+
+console.log({ width });
 
 // Define colors and icons
 const colors = [
@@ -54,22 +60,16 @@ const colors = [
 	"#A533FF",
 	"#C633FF",
 	"#FF33C4",
-	"#FF3355",
+
 	"#FF6C6C",
 	"#FF8A33",
 	"#FFA233",
-	"#FFBF33",
+
 	"#C4FF33",
 	"#8BFF33",
 	"#33FF66",
 	"#33FF99",
 	"#33B8FF",
-	"#3366FF",
-	"#5C33FF",
-	"#7C33FF",
-	"#A533FF",
-	"#C633FF",
-	"#FF33C4",
 ];
 
 const icons = [
@@ -100,7 +100,9 @@ const icons = [
 export default function Index() {
 	const { categoryId } = useLocalSearchParams();
 	const { theme } = useTheme();
-	const { categories } = useSelector((state: RootState) => state.category);
+	const { categories, status } = useSelector(
+		(state: RootState) => state.category
+	);
 	const dispatch = useDispatch<AppDispatch>();
 	const [data, setData] = useState<CategoryData>({
 		type: "EXPENSE",
@@ -148,13 +150,34 @@ export default function Index() {
 		setData((prevData) => ({ ...prevData, description }));
 	};
 
+	const showToast = (message: string) => {
+		Toast.show(message, {
+			duration: Toast.durations.SHORT,
+			position: Toast.positions.BOTTOM,
+			textColor: "white",
+		});
+	};
+
 	const handleSave = async () => {
 		// Basic validation
-		if (!data.color || !data.icon || !data.name || !data.type) {
-			// console.log({ data });
-			Alert.alert("Error", "Details required");
+		if (!data.color) {
+			showToast("Please select a color.");
 			return;
 		}
+		if (!data.icon) {
+			showToast("Please select an icon.");
+			return;
+		}
+		if (!data.name) {
+			showToast("Please enter a name.");
+			return;
+		}
+		if (!data.type) {
+			showToast("Please select a category type.");
+			return;
+		}
+
+		// If all validations pass, continue with the process
 
 		try {
 			if (data.id) {
@@ -228,7 +251,7 @@ export default function Index() {
 							justifyContent: "center",
 						}}
 					>
-						<FontAwesome
+						<AntDesign
 							name={data.icon || "home"}
 							size={40}
 							color={data.color || "red"}
@@ -240,7 +263,7 @@ export default function Index() {
 						onChangeText={handleNameChange}
 						style={{
 							fontSize: 32,
-							width: "70%",
+							flex: 1,
 							backgroundColor: "transparent",
 						}}
 						underlineStyle={{
@@ -257,15 +280,15 @@ export default function Index() {
 						<TouchableOpacity
 							key={index}
 							style={{
-								height: 30,
-								width: 30,
+								width: (width - 32 - 35) / 8,
+								height: (width - 32 - 35) / 8,
 								backgroundColor: theme.colors.background,
 								borderColor:
 									data.color === color ? theme.colors.primary : "transparent",
 								borderWidth: data.color === color ? 2 : 0,
 								transform: [{ scale: data.color === color ? 1.1 : 1 }],
 
-								borderRadius: 15,
+								borderRadius: 100,
 								alignItems: "center",
 								justifyContent: "center",
 								opacity: data.color === color ? 0.4 : 1,
@@ -292,9 +315,9 @@ export default function Index() {
 						<TouchableOpacity
 							key={index}
 							style={{
-								width: 60,
-								height: 60,
-								borderRadius: 40,
+								width: (width - 32 - 56) / 5,
+								height: (width - 32 - 56) / 5,
+								borderRadius: 100,
 								backgroundColor:
 									data.icon === icon
 										? theme.colors.primary
@@ -321,6 +344,7 @@ export default function Index() {
 					width: "100%",
 				}}
 				text="Continue"
+				loading={status === "loading"}
 				onPress={handleSave}
 			></Button>
 		</SafeAreaView>
@@ -330,6 +354,7 @@ export default function Index() {
 const styles = StyleSheet.create({
 	container: {
 		paddingHorizontal: 16,
+		// backgroundColor: "red",
 	},
 	sectionTitle: {
 		marginBottom: 16,
@@ -343,7 +368,9 @@ const styles = StyleSheet.create({
 	iconContainer: {
 		flexDirection: "row",
 		flexWrap: "wrap",
+		// justifyContent: "space-between",
 		gap: 14,
+		marginBottom: 40,
 	},
 	colorOption: {
 		backgroundColor: "#fff",
