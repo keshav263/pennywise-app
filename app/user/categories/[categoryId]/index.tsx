@@ -27,8 +27,6 @@ import Toast from "react-native-root-toast";
 
 const { width } = Dimensions.get("window");
 
-console.log({ width });
-
 // Define colors and icons
 const colors = [
 	"#FF5733",
