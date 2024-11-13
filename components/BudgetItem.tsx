@@ -2,10 +2,15 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import React, { useMemo } from "react";
 import { useTheme } from "@/ThemeContext";
 import { BudgetData } from "@/app/reducers/useBudgetSlice";
-import { formatBalance, formatDateToMonthYear } from "@/app/services/utils";
+import {
+	calculateBudgetUsage,
+	formatBalance,
+	formatDateToMonthYear,
+} from "@/app/services/utils";
 import { router } from "expo-router";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store";
+import { useMonthlyBudget } from "@/hooks/useMonthlyBudget";
 
 interface Props {
 	item: BudgetData;
@@ -16,37 +21,8 @@ export default function BudgetItem(props: Props) {
 
 	const { expenses } = useSelector((state: RootState) => state.expense);
 
-	const { totalSpent, percentageUsed } = useMemo(() => {
-		// Filter expenses for the budget's month
-		const expensesForMonth = expenses.filter((expense) => {
-			const expenseDate = new Date(expense.date);
-			const budgetMonth = props.item.month.split("-");
-			return (
-				expenseDate.getFullYear() === parseInt(budgetMonth[0]) &&
-				expenseDate.getMonth() + 1 === parseInt(budgetMonth[1]) // Months are 0-indexed
-			);
-		});
+	const { totalSpent, percentageUsed } = useMonthlyBudget(props.item);
 
-		// Get the category IDs from the budget's category limits
-		const categoryIds = Object.keys(props.item.categoryLimits).map(Number);
-
-		// Filter expenses that match the budget's categories
-		const filteredExpenses = expensesForMonth.filter(
-			(expense) => categoryIds.includes(parseInt(expense.category.id)) // Match category IDs
-		);
-
-		// Calculate the total spent for the budget
-		const totalSpent = filteredExpenses.reduce(
-			(acc, expense) => acc + parseFloat(expense.amount),
-			0
-		);
-
-		// Calculate the percentage of the budget used
-		const totalLimit = parseFloat(props.item.totalLimit);
-		const percentageUsed = totalLimit > 0 ? (totalSpent / totalLimit) * 100 : 0;
-
-		return { totalSpent, percentageUsed };
-	}, [props.item, expenses]);
 	return (
 		<TouchableOpacity
 			onPress={() => router.push(`/budgets/${props.item.id}/view-budget`)}

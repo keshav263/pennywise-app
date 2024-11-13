@@ -3,6 +3,7 @@ import { TransactionData } from "@/app/reducers/useExpenseSlice";
 import dayjs from "dayjs";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
+import { BudgetData } from "../reducers/useBudgetSlice";
 
 // Extend dayjs with necessary plugins
 dayjs.extend(isSameOrBefore);

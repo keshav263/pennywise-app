@@ -8,7 +8,7 @@ import {
 	TouchableOpacity,
 	Dimensions,
 } from "react-native";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store";
 import { useTheme } from "@/ThemeContext";
@@ -23,6 +23,7 @@ import { getAllAccounts } from "../reducers/useAccountSlice";
 import { getAllCategory } from "../reducers/useCategorySlice";
 import { getAllBudgets } from "../reducers/useBudgetSlice";
 import { getUser } from "../reducers/useAuthSlice";
+import { Video } from "expo-av";
 
 const { width: screenWidth } = Dimensions.get("window");
 
@@ -30,6 +31,7 @@ const isTablet = screenWidth > 768;
 
 export default function Home() {
 	const { theme } = useTheme();
+
 	// Extracting the name from the Redux store
 	const {
 		firstName,
@@ -129,9 +131,24 @@ export default function Home() {
 	) {
 		return (
 			<SafeAreaView
-				style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+				style={{
+					flex: 1,
+					justifyContent: "center",
+					alignItems: "center",
+					backgroundColor: "#6A6FA8",
+				}}
 			>
-				<ActivityIndicator size="large" color={theme.colors.primary} />
+				{/* <ActivityIndicator size="large" color={theme.colors.primary} /> */}
+				<Video
+					source={require("../../assets/videos/loading.mp4")} // Path to your video
+					style={{
+						width: 200,
+						height: 200,
+					}}
+					shouldPlay
+					isLooping
+					isMuted
+				/>
 			</SafeAreaView>
 		);
 	}

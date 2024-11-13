@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import {
 	AccountData,
 	addTransaction,
@@ -8,6 +8,14 @@ import {
 import { CategoryData } from "./useCategorySlice";
 import axiosInstance from "../services/axios";
 import { updateBalance } from "./useUserSlice";
+
+export interface GroupedTransactions {
+	[key: string]: TransactionData[]; // or TransactionPopulatedData[] if you are storing populated data
+}
+
+export interface GroupedTransactionsPopulated {
+	[key: string]: TransactionPopulatedData[]; // or TransactionPopulatedData[] if you are storing populated data
+}
 
 export interface TransactionData {
 	id: number;
@@ -28,6 +36,7 @@ export interface TransactionPopulatedData {
 }
 
 const initialState = {
+	groupedExpeneses: {} as GroupedTransactions,
 	expenses: [] as TransactionData[],
 	status: "idle" as "idle" | "loading" | "succeeded" | "failed",
 	isExpensesFetched: false,
@@ -59,6 +68,8 @@ export const deleteExpense = createAsyncThunk(
 			// Dispatch the action to remove the transaction from the account balance
 			dispatch(deleteTransaction(expenseToDelete));
 
+			dispatch(removeExpenseFromGroup(data.id));
+
 			return data.id;
 		} catch (error: any) {
 			return rejectWithValue(
@@ -82,6 +93,7 @@ export const createExpense = createAsyncThunk(
 		try {
 			const response = await axiosInstance.post("/expense", data);
 			dispatch(addTransaction(response.data));
+			dispatch(addExpenseToGroup(response.data));
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -97,6 +109,7 @@ export const getAllExpense = createAsyncThunk(
 		try {
 			const response = await axiosInstance.get("/expense");
 			// console.log(JSON.stringify(response.data, null, 2));
+			dispatch(groupMonthlyExpenses(response.data));
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			console.log(error);
@@ -136,6 +149,9 @@ export const editExpense = createAsyncThunk(
 					newTransaction: response.data,
 				})
 			);
+
+			dispatch(editExpenseInGroup(response.data));
+
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
@@ -151,6 +167,119 @@ const expenseSlice = createSlice({
 	reducers: {
 		logout: (state) => {
 			state = initialState;
+		},
+		editExpenseInGroup: (state, action: PayloadAction<TransactionData>) => {
+			const updatedExpense = action.payload;
+
+			// Get the new month key based on the updated date
+			const newMonthKey = updatedExpense.date.slice(0, 7);
+
+			// Find the current month group of the expense by matching its ID
+			let oldMonthKey: string | null = null;
+			let expenseIndex: number | null = null;
+
+			// Iterate through all groups to find where the expense currently belongs
+			for (const monthKey in state.groupedExpeneses) {
+				expenseIndex = state.groupedExpeneses[monthKey].findIndex(
+					(expense) => expense.id === updatedExpense.id
+				);
+
+				if (expenseIndex !== -1) {
+					oldMonthKey = monthKey; // We found the old group
+					break; // No need to continue once we find it
+				}
+			}
+
+			// If we found the expense in the old group
+			if (oldMonthKey) {
+				if (oldMonthKey === newMonthKey) {
+					// The expense is in the same month, so just update its details
+					state.groupedExpeneses[oldMonthKey][expenseIndex!] = updatedExpense;
+				} else {
+					// The date has changed, so remove the expense from the old group
+					state.groupedExpeneses[oldMonthKey].splice(expenseIndex!, 1);
+
+					// If the new month doesn't exist, initialize it
+					if (!state.groupedExpeneses[newMonthKey]) {
+						state.groupedExpeneses[newMonthKey] = [];
+					}
+
+					// Add the updated expense to the new month's group
+					state.groupedExpeneses[newMonthKey].push(updatedExpense);
+				}
+			} else {
+				// If no old month is found, just add the expense to the new group
+				if (!state.groupedExpeneses[newMonthKey]) {
+					state.groupedExpeneses[newMonthKey] = [];
+				}
+				state.groupedExpeneses[newMonthKey].push(updatedExpense);
+			}
+
+			console.log(
+				"Updated groupedExpeneses: ",
+				JSON.stringify(state.groupedExpeneses, null, 2)
+			);
+		},
+
+		addExpenseToGroup: (state, action: PayloadAction<TransactionData>) => {
+			const newExpense = action.payload;
+			const monthKey = newExpense.date.slice(0, 7); // Extract the 'yyyy-mm' from the expense date
+
+			// If the month group does not exist yet, initialize it
+			if (!state.groupedExpeneses[monthKey]) {
+				state.groupedExpeneses[monthKey] = [];
+			}
+
+			// Add the new expense to the corresponding month group
+			state.groupedExpeneses[monthKey].push(newExpense);
+
+			console.log(
+				"Updated groupedExpeneses: ",
+				JSON.stringify(state.groupedExpeneses, null, 2)
+			);
+		},
+
+		groupMonthlyExpenses: (state, action: PayloadAction<TransactionData[]>) => {
+			state.groupedExpeneses = action.payload.reduce(
+				(grouped: GroupedTransactions, expense) => {
+					// Extract the year and month as a string 'yyyy-mm'
+					const monthKey = expense.date.slice(0, 7);
+
+					// Initialize the array for this month if it doesn't exist
+					if (!grouped[monthKey]) {
+						grouped[monthKey] = [];
+					}
+
+					// Add the expense to the corresponding month group
+					grouped[monthKey].push(expense);
+
+					return grouped;
+				},
+				{} as GroupedTransactions
+			);
+			console.log(JSON.stringify(state.groupedExpeneses, null, 2));
+		},
+
+		removeExpenseFromGroup: (state, action: PayloadAction<number>) => {
+			const expenseId = action.payload;
+
+			// Find the month in which the expense exists
+			for (const monthKey in state.groupedExpeneses) {
+				const index = state.groupedExpeneses[monthKey].findIndex(
+					(expense) => expense.id === expenseId
+				);
+
+				if (index !== -1) {
+					// Remove the expense from the group
+					state.groupedExpeneses[monthKey].splice(index, 1);
+					break; // Exit once we have found and removed the expense
+				}
+			}
+
+			console.log(
+				"Updated groupedExpeneses after deletion: ",
+				JSON.stringify(state.groupedExpeneses, null, 2)
+			);
 		},
 	},
 	extraReducers: (builder) => {
@@ -187,7 +316,8 @@ const expenseSlice = createSlice({
 			})
 			.addCase(getAllExpense.fulfilled, (state, action) => {
 				state.status = "succeeded";
-				state.expenses = action.payload; // Assuming the API response directly returns the category data
+				state.expenses = action.payload;
+
 				state.isExpensesFetched = true;
 			})
 			.addCase(getAllExpense.rejected, (state) => {
@@ -210,5 +340,11 @@ const expenseSlice = createSlice({
 	},
 });
 
-export const { logout } = expenseSlice.actions;
+export const {
+	logout,
+	groupMonthlyExpenses,
+	addExpenseToGroup,
+	editExpenseInGroup,
+	removeExpenseFromGroup,
+} = expenseSlice.actions;
 export default expenseSlice.reducer;

@@ -6,6 +6,7 @@ import { useDispatch } from "react-redux";
 import { getUser } from "./reducers/useAuthSlice";
 import { AppDispatch } from "./store";
 import { useTheme } from "@/ThemeContext";
+import { Video } from "expo-av";
 
 const Index = () => {
 	const dispatch = useDispatch<AppDispatch>();
@@ -42,9 +43,19 @@ const Index = () => {
 				alignItems: "center",
 				justifyContent: "center",
 				flex: 1,
+				backgroundColor: "#6A6FA8",
 			}}
 		>
-			<ActivityIndicator size="large" color={theme.colors.primary} />
+			<Video
+				source={require("../assets/videos/loading.mp4")} // Path to your video
+				style={{
+					width: 200,
+					height: 200,
+				}}
+				shouldPlay
+				isLooping
+				isMuted
+			/>
 		</View>
 	);
 };

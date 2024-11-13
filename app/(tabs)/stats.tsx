@@ -258,6 +258,7 @@ export default function Stats() {
 					marginTop: 0,
 					gap: 12,
 					paddingHorizontal: 16,
+					paddingBottom: 20,
 				}}
 			/>
 		</SafeAreaView>

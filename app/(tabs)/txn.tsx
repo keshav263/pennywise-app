@@ -38,6 +38,11 @@ import {
 	deleteIncome,
 	editIncome,
 } from "../reducers/useIncomeSlice";
+import { useMonthlyBudget } from "@/hooks/useMonthlyBudget";
+import {
+	getBudgetForCategoryAndMonth,
+	getTotalSpent,
+} from "../services/budgetUtils";
 
 const index = () => {
 	const { transactionId, transactionType } = useLocalSearchParams();
@@ -46,11 +51,14 @@ const index = () => {
 
 	const dispatch = useDispatch<AppDispatch>();
 	const { accounts } = useSelector((state: RootState) => state.account);
+	const { budgets } = useSelector((state: RootState) => state.budget);
 	const { categories } = useSelector((state: RootState) => state.category);
 
-	const { expenses, status: expenseStatus } = useSelector(
-		(state: RootState) => state.expense
-	);
+	const {
+		expenses,
+		status: expenseStatus,
+		groupedExpeneses,
+	} = useSelector((state: RootState) => state.expense);
 	const { incomes, status: incomeStatus } = useSelector(
 		(state: RootState) => state.income
 	);
@@ -158,9 +166,7 @@ const index = () => {
 		}
 	};
 
-	const handleSave = async () => {
-		// console.log(JSON.stringify(data, null, 2));
-
+	const saveTransaction = async () => {
 		try {
 			if (data.type === "EXPENSE") {
 				if (data.id) {
@@ -247,6 +253,77 @@ const index = () => {
 					}
 				}
 			}
+		} catch (error) {
+			console.error(error);
+		}
+	};
+
+	const handleSave = async () => {
+		try {
+			// Get the budget for the category and date
+			const budget = getBudgetForCategoryAndMonth(
+				data.category,
+				data.date,
+				budgets
+			);
+
+			if (!budget) {
+				return await saveTransaction();
+			}
+
+			// If a budget is found, proceed with checking if the expense exceeds the budget
+
+			const { totalSpent } = getTotalSpent(budget, groupedExpeneses);
+			const budgetLimit = parseFloat(budget.totalLimit);
+
+			let newTotalSpent = totalSpent;
+			if (data.id) {
+				const existingExpense = expenses.find(
+					(expense) => expense.id === data.id
+				);
+				if (existingExpense) {
+					const oldAmount = parseFloat(existingExpense.amount); // Existing amount
+					newTotalSpent -= oldAmount; // Deduct the old amount from totalSpent
+				} // Deduct the old expense from totalSpent
+			}
+
+			// Calculate the total amount spent after adding the new expense
+			const newExpenseAmount = parseFloat(data.amount);
+			newTotalSpent = newTotalSpent + newExpenseAmount;
+
+			// Check if the new expense will exceed the budget
+			if (newTotalSpent > budgetLimit) {
+				// If the new expense exceeds the budget, alert the user and ask if they want to override
+				Alert.alert(
+					"Budget Exceeded",
+					`The new expense will exceed your budget limit. You have already spent ${totalSpent.toFixed(
+						2
+					)}. Your budget limit is ${budgetLimit.toFixed(
+						2
+					)}, and the new expense would make the total spent ${newTotalSpent.toFixed(
+						2
+					)}.`,
+					[
+						{
+							text: "Cancel",
+							onPress: () => {
+								console.log("User canceled the expense creation.");
+							},
+							style: "cancel",
+						},
+						{
+							text: "Proceed",
+							onPress: async () => {
+								// Proceed with saving or editing the expense
+								await saveTransaction();
+							},
+						},
+					]
+				);
+				return; // Stop execution until the user makes a decision
+			}
+
+			await saveTransaction();
 		} catch (error) {
 			console.error(error);
 		}
