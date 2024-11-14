@@ -33,12 +33,11 @@ export default function Signin() {
 			return true; // prevent default behavior
 		};
 
-		const backHandler = BackHandler.addEventListener(
-			"hardwareBackPress",
-			backAction
-		);
+		BackHandler.addEventListener("hardwareBackPress", backAction);
 
-		return () => backHandler.remove();
+		return () => {
+			BackHandler.removeEventListener("hardwareBackPress", backAction);
+		};
 	}, []);
 
 	const showToast = (message: string, options = {}) => {

@@ -84,30 +84,30 @@ export default function Home() {
 	useFocusEffect(
 		useCallback(() => {
 			// Handle back button press to prompt exit confirmation
-			const backHandler = BackHandler.addEventListener(
-				"hardwareBackPress",
-				() => {
-					Alert.alert(
-						"Exit App",
-						"Are you sure you want to exit the app?",
-						[
-							{
-								text: "No",
-								style: "cancel",
-							},
-							{
-								text: "Yes",
-								onPress: () => BackHandler.exitApp(),
-							},
-						],
-						{ cancelable: true }
-					);
-					return true; // Prevent default back action
-				}
-			);
 
-			// Cleanup the event listener on focus change
-			return () => backHandler.remove();
+			const backAction = () => {
+				Alert.alert(
+					"Exit App",
+					"Are you sure you want to exit the app?",
+					[
+						{
+							text: "No",
+							style: "cancel",
+						},
+						{
+							text: "Yes",
+							onPress: () => BackHandler.exitApp(),
+						},
+					],
+					{ cancelable: true }
+				);
+				return true; // Prevent default back action
+			};
+
+			BackHandler.addEventListener("hardwareBackPress", backAction);
+
+			return () =>
+				BackHandler.removeEventListener("hardwareBackPress", backAction);
 		}, [])
 	);
 

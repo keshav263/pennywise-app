@@ -102,12 +102,11 @@ export default function Signup() {
 			return true; // prevent default behavior
 		};
 
-		const backHandler = BackHandler.addEventListener(
-			"hardwareBackPress",
-			backAction
-		);
+		BackHandler.addEventListener("hardwareBackPress", backAction);
 
-		return () => backHandler.remove();
+		return () => {
+			BackHandler.removeEventListener("hardwareBackPress", backAction);
+		};
 	}, []);
 
 	return (
