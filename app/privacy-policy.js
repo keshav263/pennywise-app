@@ -34,7 +34,7 @@ export default function PrivacyPolicy() {
 			</View>
 			<WebView
 				android
-				source={{ uri: "https://www.arciqlabs.in/pennywise/privacy-policy" }}
+				source={{ uri: "https://www.arctiqlabs.in/pennywise/privacy-policy" }}
 				style={{ flex: 1, opacity: 0.99 }}
 			/>
 		</SafeAreaView>

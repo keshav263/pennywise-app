@@ -35,7 +35,7 @@ export default function Terms() {
 			</View>
 			<WebView
 				android
-				source={{ uri: "https://www.arciqlabs.in/pennywise/terms" }}
+				source={{ uri: "https://www.arctiqlabs.in/pennywise/terms" }}
 				style={{ flex: 1, opacity: 0.99 }}
 			/>
 		</SafeAreaView>
