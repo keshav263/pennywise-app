@@ -136,7 +136,7 @@ const incomeSlice = createSlice({
 	initialState,
 	reducers: {
 		logout: (state) => {
-			state = initialState;
+			Object.assign(state, initialState);
 		},
 	},
 	extraReducers: (builder) => {

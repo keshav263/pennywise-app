@@ -34,10 +34,12 @@ import { getAllAccounts } from "../reducers/useAccountSlice";
 import { ActivityIndicator } from "react-native-paper";
 import { Href, router } from "expo-router";
 import { formatBalance } from "../services/utils";
+import SendVerifyEmail from "@/components/screens/SendVerifyEmail";
 
 export default function account() {
 	const { theme } = useTheme();
 	const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+	const { emailVerified } = useSelector((state: RootState) => state.auth);
 	const { accounts, status } = useSelector((state: RootState) => state.account);
 	const dispatch = useDispatch<AppDispatch>();
 
@@ -54,6 +56,10 @@ export default function account() {
 				<ActivityIndicator size="large" color={theme.colors.primary} />
 			</SafeAreaView>
 		);
+	}
+
+	if (!emailVerified) {
+		return <SendVerifyEmail />;
 	}
 
 	return (

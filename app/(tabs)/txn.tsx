@@ -50,6 +50,7 @@ const index = () => {
 	const { theme } = useTheme();
 
 	const dispatch = useDispatch<AppDispatch>();
+	const { emailVerified } = useSelector((state: RootState) => state.auth);
 	const { accounts } = useSelector((state: RootState) => state.account);
 	const { budgets } = useSelector((state: RootState) => state.budget);
 	const { categories } = useSelector((state: RootState) => state.category);
@@ -259,6 +260,13 @@ const index = () => {
 	};
 
 	const handleSave = async () => {
+		if (!emailVerified) {
+			return Alert.alert(
+				"Email verification required",
+				"Please verify your email to add transactions"
+			);
+		}
+
 		try {
 			// Get the budget for the category and date
 			const budget = getBudgetForCategoryAndMonth(

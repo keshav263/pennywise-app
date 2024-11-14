@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
 	Pressable,
 	View,
 	KeyboardAvoidingView,
 	Platform,
 	ScrollView,
+	BackHandler,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AntDesign from "@expo/vector-icons/AntDesign";
@@ -24,6 +25,21 @@ export default function Signin() {
 	const [passwordVisible, setPasswordVisible] = useState(false);
 	const dispatch = useDispatch<AppDispatch>();
 	const { status } = useSelector((state: RootState) => state.auth);
+
+	useEffect(() => {
+		// Intercept hardware back button on Android
+		const backAction = () => {
+			router.push("/default");
+			return true; // prevent default behavior
+		};
+
+		const backHandler = BackHandler.addEventListener(
+			"hardwareBackPress",
+			backAction
+		);
+
+		return () => backHandler.remove();
+	}, []);
 
 	const showToast = (message: string, options = {}) => {
 		Toast.show(message, {

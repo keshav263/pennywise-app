@@ -17,12 +17,14 @@ import { formatBalance, getTransactionsForPeriod } from "../services/utils";
 import dayjs from "dayjs";
 import BarGraph from "@/components/graphs/BarGraph";
 import ExpenseItem from "@/components/ExpenseItem";
+import SendVerifyEmail from "@/components/screens/SendVerifyEmail";
 
 export default function Stats() {
 	const { theme } = useTheme();
 	const { expenses } = useSelector((state: RootState) => state.expense);
 	const { incomes } = useSelector((state: RootState) => state.income);
 	const { categories } = useSelector((state: RootState) => state.category);
+	const { emailVerified } = useSelector((state: RootState) => state.auth);
 
 	const [selectedPeriod, setSelectedPeriod] = useState("Month");
 	const [currentDate, setCurrentDate] = useState(dayjs()); // Initialize with current date
@@ -102,6 +104,10 @@ export default function Stats() {
 		...filteredIncomes.map((income) => ({ ...income, type: "income" })),
 		...filteredExpenses.map((expense) => ({ ...expense, type: "expense" })),
 	].sort((a, b) => dayjs(b.date).diff(dayjs(a.date)));
+
+	if (!emailVerified) {
+		return <SendVerifyEmail />;
+	}
 
 	const renderHeader = () => (
 		<>

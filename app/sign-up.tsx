@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
 	KeyboardAvoidingView,
 	Pressable,
 	View,
 	ScrollView,
 	Platform,
+	BackHandler,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AntDesign from "@expo/vector-icons/AntDesign";
@@ -93,6 +94,21 @@ export default function Signup() {
 			Toast.show("An unexpected error occurred.", {});
 		}
 	};
+
+	useEffect(() => {
+		// Intercept hardware back button on Android
+		const backAction = () => {
+			router.push("/default");
+			return true; // prevent default behavior
+		};
+
+		const backHandler = BackHandler.addEventListener(
+			"hardwareBackPress",
+			backAction
+		);
+
+		return () => backHandler.remove();
+	}, []);
 
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>

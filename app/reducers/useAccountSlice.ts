@@ -174,7 +174,7 @@ const accountSlice = createSlice({
 			}
 		},
 		logout: (state) => {
-			state = initialState;
+			Object.assign(state, initialState);
 		},
 	},
 	extraReducers: (builder) => {

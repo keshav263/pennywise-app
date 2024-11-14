@@ -9,6 +9,7 @@ export interface UserState {
 	lastName: string;
 	email: string;
 	displayPicture: string;
+	emailVerified: boolean;
 }
 
 const initialState = {
@@ -19,6 +20,7 @@ const initialState = {
 	displayPicture: "",
 	status: "idle",
 	isUserDetailsFetched: false,
+	emailVerified: false,
 };
 
 export const uploadProfilePicture = createAsyncThunk(
@@ -36,6 +38,20 @@ export const uploadProfilePicture = createAsyncThunk(
 
 			// console.log(response.data);
 			return response.data; // Assuming the response returns updated user profile picture URL
+		} catch (error: any) {
+			// console.log(error);
+			return thunkAPI.rejectWithValue(error.response.data.message);
+		}
+	}
+);
+
+export const sendVerifyEmail = createAsyncThunk(
+	"user/send-verify-email",
+	async (_, thunkAPI) => {
+		try {
+			const response = await axiosInstance.post("/user/send-verify-email");
+			// console.log(response.data);
+			return response.data; // Assuming the response returns updated user details
 		} catch (error: any) {
 			// console.log(error);
 			return thunkAPI.rejectWithValue(error.response.data.message);
@@ -109,6 +125,7 @@ export const loginUser = createAsyncThunk(
 	async (data: { email: string; password: string }, thunkAPI) => {
 		try {
 			const response = await axiosInstance.post("/auth/login", data);
+			console.log(response.data);
 			return response.data; // Assuming the response returns user details including token
 		} catch (error: any) {
 			// console.log(error);
@@ -129,7 +146,7 @@ const userSlice = createSlice({
 		},
 		logout: (state) => {
 			AsyncStorage.removeItem("token");
-			state = initialState;
+			Object.assign(state, initialState);
 		},
 	},
 	extraReducers: (builder) => {
@@ -142,6 +159,7 @@ const userSlice = createSlice({
 				state.token = action.payload.token;
 				state.email = action.payload.email;
 				state.firstName = action.payload.firstName;
+				state.emailVerified = action.payload.emailVerified;
 				state.lastName = action.payload.lastName;
 				state.displayPicture = action.payload.displayPicture;
 				state.isUserDetailsFetched = true;
@@ -176,6 +194,17 @@ const userSlice = createSlice({
 				// configureAxios(action.payload.token);
 			})
 			.addCase(loginUser.rejected, (state, action) => {
+				state.status = "failed";
+			});
+
+		builder
+			.addCase(sendVerifyEmail.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(sendVerifyEmail.fulfilled, (state, action) => {
+				state.status = "succeeded";
+			})
+			.addCase(sendVerifyEmail.rejected, (state, action) => {
 				state.status = "failed";
 			});
 

@@ -10,7 +10,7 @@
 		"splash": {
 			"image": "./assets/images/splash.png",
 			"resizeMode": "cover",
-			"backgroundColor": "#ffffff"
+			"backgroundColor": "#757AB6"
 		},
 		"ios": {
 			"bundleIdentifier": "com.arctiq.pennywise",
@@ -19,7 +19,7 @@
 		"android": {
 			"adaptiveIcon": {
 				"foregroundImage": "./assets/images/adaptive-icon.png",
-				"backgroundColor": "#ffffff"
+				"backgroundColor": "#757AB6"
 			},
 			"permissions": ["android.permission.RECORD_AUDIO"],
 			"package": "com.arctiq.pennywise"

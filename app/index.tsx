@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { getUser } from "./reducers/useAuthSlice";
 import { AppDispatch } from "./store";
 import { useTheme } from "@/ThemeContext";
-import { Video } from "expo-av";
+import { Video, ResizeMode } from "expo-av";
 
 const Index = () => {
 	const dispatch = useDispatch<AppDispatch>();
@@ -52,6 +52,7 @@ const Index = () => {
 					width: 200,
 					height: 200,
 				}}
+				resizeMode={ResizeMode.CONTAIN}
 				shouldPlay
 				isLooping
 				isMuted

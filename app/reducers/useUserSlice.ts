@@ -17,7 +17,7 @@ const userSlice = createSlice({
 			state.balance += action.payload;
 		},
 		logout: (state) => {
-			state = initialState;
+			Object.assign(state, initialState);
 		},
 	},
 	extraReducers: (builder) => {},

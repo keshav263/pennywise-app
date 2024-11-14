@@ -7,6 +7,7 @@ import {
 	ActivityIndicator,
 	TouchableOpacity,
 	Dimensions,
+	Alert,
 } from "react-native";
 import React, { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -22,8 +23,11 @@ import { getAllIncome } from "../reducers/useIncomeSlice";
 import { getAllAccounts } from "../reducers/useAccountSlice";
 import { getAllCategory } from "../reducers/useCategorySlice";
 import { getAllBudgets } from "../reducers/useBudgetSlice";
-import { getUser } from "../reducers/useAuthSlice";
-import { Video } from "expo-av";
+import { getUser, sendVerifyEmail } from "../reducers/useAuthSlice";
+import { Video, ResizeMode } from "expo-av";
+import Button from "@/components/Themed/Button";
+import Toast from "react-native-root-toast";
+import SendVerifyEmail from "@/components/screens/SendVerifyEmail";
 
 const { width: screenWidth } = Dimensions.get("window");
 
@@ -40,6 +44,7 @@ export default function Home() {
 		status: ues,
 		isUserDetailsFetched,
 		token,
+		emailVerified,
 	} = useSelector((state: RootState) => state.auth);
 	const { balance } = useSelector((state: RootState) => state.user);
 	const {
@@ -145,12 +150,16 @@ export default function Home() {
 						width: 200,
 						height: 200,
 					}}
-					shouldPlay
+					resizeMode={ResizeMode.CONTAIN}
 					isLooping
 					isMuted
 				/>
 			</SafeAreaView>
 		);
+	}
+
+	if (!emailVerified) {
+		return <SendVerifyEmail />;
 	}
 
 	return (

@@ -1,4 +1,11 @@
-import { View, Text, ImageBackground, StyleSheet } from "react-native";
+import {
+	View,
+	Text,
+	ImageBackground,
+	StyleSheet,
+	BackHandler,
+	Alert,
+} from "react-native";
 import React, { useEffect } from "react";
 import { useTheme } from "@/ThemeContext";
 import Button from "@/components/Themed/Button";
@@ -40,7 +47,32 @@ export default function Index() {
 			}
 		};
 
+		// Handle back button press to prompt exit confirmation
+		const backHandler = BackHandler.addEventListener(
+			"hardwareBackPress",
+			() => {
+				Alert.alert(
+					"Exit App",
+					"Are you sure you want to exit the app?",
+					[
+						{
+							text: "No",
+							style: "cancel",
+						},
+						{
+							text: "Yes",
+							onPress: () => BackHandler.exitApp(),
+						},
+					],
+					{ cancelable: true }
+				);
+				return true; // Prevent default back action
+			}
+		);
+
 		scheduleNotificationOnce();
+
+		return () => backHandler.remove();
 	}, []);
 
 	return (

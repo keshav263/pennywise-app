@@ -17,7 +17,7 @@ export default function user() {
 		(state: RootState) => state.auth
 	);
 
-	// console.log({ firstName, lastName, displayPicture });
+	const { emailVerified } = useSelector((state: RootState) => state.auth);
 
 	return (
 		<SafeAreaView>
@@ -85,33 +85,46 @@ export default function user() {
 					gap: 10,
 				}}
 			>
-				<FeatureItem
-					title="Incomes"
-					route={{ pathname: "/incomes" }}
-					icon="dollar" // Example FontAwesome icon name
-					iconColor="green" // Example color
-				/>
+				{!emailVerified ? (
+					<Text
+						style={[
+							theme.fonts.subtitle,
+							{ color: theme.colors.primary, textAlign: "center", padding: 20 },
+						]}
+					>
+						Please verify your email address to access all features.
+					</Text>
+				) : (
+					<>
+						<FeatureItem
+							title="Incomes"
+							route={{ pathname: "/incomes" }}
+							icon="dollar" // Example FontAwesome icon name
+							iconColor="green" // Example color
+						/>
 
-				<FeatureItem
-					title="Expenses"
-					route={{ pathname: "/expenses" }}
-					icon="credit-card"
-					iconColor="red"
-				/>
+						<FeatureItem
+							title="Expenses"
+							route={{ pathname: "/expenses" }}
+							icon="credit-card"
+							iconColor="red"
+						/>
 
-				<FeatureItem
-					title="Budgets"
-					route={{ pathname: "/budgets" }}
-					icon="pie-chart"
-					iconColor="blue"
-				/>
+						<FeatureItem
+							title="Budgets"
+							route={{ pathname: "/budgets" }}
+							icon="pie-chart"
+							iconColor="blue"
+						/>
 
-				<FeatureItem
-					title="Categories"
-					route={{ pathname: "/user/categories" }}
-					icon="tags"
-					iconColor="purple"
-				/>
+						<FeatureItem
+							title="Categories"
+							route={{ pathname: "/user/categories" }}
+							icon="tags"
+							iconColor="purple"
+						/>
+					</>
+				)}
 			</View>
 			<Divider style={{ marginVertical: 24 }} />
 			<Text

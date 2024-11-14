@@ -17,6 +17,7 @@ import { logout as logoutIncome } from "@/app/reducers/useIncomeSlice";
 import { logout as logoutExpense } from "@/app/reducers/useExpenseSlice";
 import { logout as logoutAccount } from "@/app/reducers/useAccountSlice";
 import { logout as logoutUser } from "@/app/reducers/useUserSlice";
+import { logout as logoutBudget } from "@/app/reducers/useBudgetSlice";
 
 interface OptionData {
 	title: string;
@@ -65,6 +66,7 @@ export default function AllOptions() {
 		dispatch(logoutExpense());
 		dispatch(logoutAccount());
 		dispatch(logoutUser());
+		dispatch(logoutBudget());
 
 		router.replace("/sign-in");
 	};

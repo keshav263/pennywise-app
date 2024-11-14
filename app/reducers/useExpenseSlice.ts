@@ -166,7 +166,7 @@ const expenseSlice = createSlice({
 	initialState,
 	reducers: {
 		logout: (state) => {
-			state = initialState;
+			Object.assign(state, initialState);
 		},
 		editExpenseInGroup: (state, action: PayloadAction<TransactionData>) => {
 			const updatedExpense = action.payload;
@@ -215,10 +215,10 @@ const expenseSlice = createSlice({
 				state.groupedExpeneses[newMonthKey].push(updatedExpense);
 			}
 
-			console.log(
-				"Updated groupedExpeneses: ",
-				JSON.stringify(state.groupedExpeneses, null, 2)
-			);
+			// console.log(
+			// 	"Updated groupedExpeneses: ",
+			// 	JSON.stringify(state.groupedExpeneses, null, 2)
+			// );
 		},
 
 		addExpenseToGroup: (state, action: PayloadAction<TransactionData>) => {
@@ -233,10 +233,10 @@ const expenseSlice = createSlice({
 			// Add the new expense to the corresponding month group
 			state.groupedExpeneses[monthKey].push(newExpense);
 
-			console.log(
-				"Updated groupedExpeneses: ",
-				JSON.stringify(state.groupedExpeneses, null, 2)
-			);
+			// console.log(
+			// 	"Updated groupedExpeneses: ",
+			// 	JSON.stringify(state.groupedExpeneses, null, 2)
+			// );
 		},
 
 		groupMonthlyExpenses: (state, action: PayloadAction<TransactionData[]>) => {
@@ -257,7 +257,7 @@ const expenseSlice = createSlice({
 				},
 				{} as GroupedTransactions
 			);
-			console.log(JSON.stringify(state.groupedExpeneses, null, 2));
+			// console.log(JSON.stringify(state.groupedExpeneses, null, 2));
 		},
 
 		removeExpenseFromGroup: (state, action: PayloadAction<number>) => {
@@ -276,10 +276,10 @@ const expenseSlice = createSlice({
 				}
 			}
 
-			console.log(
-				"Updated groupedExpeneses after deletion: ",
-				JSON.stringify(state.groupedExpeneses, null, 2)
-			);
+			// console.log(
+			// 	"Updated groupedExpeneses after deletion: ",
+			// 	JSON.stringify(state.groupedExpeneses, null, 2)
+			// );
 		},
 	},
 	extraReducers: (builder) => {
