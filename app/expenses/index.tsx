@@ -23,8 +23,12 @@ export default function Index() {
 			<Header route={"/home"} text={"Expenses"} />
 			<FlatList
 				data={expenses}
-				style={{ marginTop: 20 }}
-				contentContainerStyle={{ gap: 10, flex: 1 }}
+				showsVerticalScrollIndicator={false}
+				contentContainerStyle={{
+					gap: 10,
+					paddingTop: 20,
+					paddingBottom: 40,
+				}}
 				renderItem={({ item }) => {
 					return <ExpenseItem item={item} />;
 				}}

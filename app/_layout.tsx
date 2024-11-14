@@ -69,7 +69,7 @@ function ThemedApp() {
 				<PaperProvider theme={theme}>
 					<GestureHandlerRootView style={{ flex: 1 }}>
 						<BottomSheetModalProvider>
-							<View style={{ flex: 1, backgroundColor: theme.colors.primary }}>
+							<View style={{ flex: 1, backgroundColor: "#757AB6" }}>
 								<Stack
 									screenOptions={{
 										headerShown: false,

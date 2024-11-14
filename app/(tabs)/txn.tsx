@@ -183,6 +183,21 @@ const index = () => {
 
 					if (editExpense.fulfilled.match(action)) {
 						Alert.alert("Success", "Expense edited successfully");
+						setData({
+							id: 0,
+							type: "EXPENSE",
+							account: accounts[0],
+							amount: "0",
+							date: new Date().toISOString(),
+							category: categories[0] || {
+								type: "",
+								id: "",
+								name: "",
+								description: "",
+								icon: "",
+								color: "",
+							},
+						});
 						router.replace("/user");
 					} else if (editExpense.rejected.match(action)) {
 						const errorMessage = action.payload as string;
@@ -194,13 +209,28 @@ const index = () => {
 					const action = await dispatch(
 						createExpense({
 							categoryId: data.category.id,
-							accountId: data.account.id,
+							accountId: data.account.id.toString(),
 							amount: data.amount,
 							date: data.date,
 						})
 					);
 					if (createExpense.fulfilled.match(action)) {
 						Alert.alert("Success", "Expense created successfully");
+						setData({
+							id: 0,
+							type: "EXPENSE",
+							account: accounts[0],
+							amount: "0",
+							date: new Date().toISOString(),
+							category: categories[0] || {
+								type: "",
+								id: "",
+								name: "",
+								description: "",
+								icon: "",
+								color: "",
+							},
+						});
 						router.replace("/user");
 					} else if (createExpense.rejected.match(action)) {
 						const errorMessage = action.payload as string;
@@ -227,6 +257,21 @@ const index = () => {
 
 					if (editIncome.fulfilled.match(action)) {
 						Alert.alert("Success", "Income edited successfully");
+						setData({
+							id: 0,
+							type: "EXPENSE",
+							account: accounts[0],
+							amount: "0",
+							date: new Date().toISOString(),
+							category: categories[0] || {
+								type: "",
+								id: "",
+								name: "",
+								description: "",
+								icon: "",
+								color: "",
+							},
+						});
 						router.replace("/user");
 					} else if (editIncome.rejected.match(action)) {
 						const errorMessage = action.payload as string;
@@ -245,6 +290,21 @@ const index = () => {
 					);
 					if (createIncome.fulfilled.match(action)) {
 						Alert.alert("Success", "Income created successfully");
+						setData({
+							id: 0,
+							type: "EXPENSE",
+							account: accounts[0],
+							amount: "0",
+							date: new Date().toISOString(),
+							category: categories[0] || {
+								type: "",
+								id: "",
+								name: "",
+								description: "",
+								icon: "",
+								color: "",
+							},
+						});
 						router.replace("/user");
 					} else if (createIncome.rejected.match(action)) {
 						const errorMessage = action.payload as string;
