@@ -17,7 +17,7 @@ import { formatBalance } from "@/app/services/utils";
 export default function Index() {
 	const { accountId } = useLocalSearchParams();
 	const { theme } = useTheme();
-	const { accounts } = useSelector((state: RootState) => state.account);
+	const { accounts, status } = useSelector((state: RootState) => state.account);
 	const { expenses } = useSelector((state: RootState) => state.expense);
 	const { incomes } = useSelector((state: RootState) => state.income);
 	const bottomSheetModalRef = useRef<BottomSheetModal>(null);
@@ -69,6 +69,22 @@ export default function Index() {
 
 	const handleDelete = async () => {
 		try {
+			if (incomes.some((inc: TransactionData) => inc.account === data.id)) {
+				Alert.alert(
+					"Something went wrong",
+					"Cannot delete account. It has associated incomes."
+				);
+				return;
+			}
+
+			if (expenses.some((inc: TransactionData) => inc.account === data.id)) {
+				Alert.alert(
+					"Something went wrong",
+					"Cannot delete account. It has associated incomes."
+				);
+				return;
+			}
+
 			const action = await dispatch(deleteAccount({ id: data.id }));
 
 			if (deleteAccount.fulfilled.match(action)) {
@@ -115,10 +131,13 @@ export default function Index() {
 				onPress={() => {
 					bottomSheetModalRef.current?.present();
 				}}
-				extremeRightIcon="delete"
-				onPressExtremeRight={() => {
-					handleDelete();
-				}}
+				{...(data.name !== "Cash" && {
+					extremeRightIcon: "delete",
+					onPressExtremeRight: () => {
+						handleDelete();
+					},
+					extremeRightLoading: status === "loading",
+				})}
 			/>
 			<FlatList
 				ListHeaderComponent={renderHeader}

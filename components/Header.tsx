@@ -1,4 +1,4 @@
-import { View, Text } from "react-native";
+import { View, Text, ActivityIndicator } from "react-native";
 import React from "react";
 import { AntDesign } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -8,9 +8,11 @@ interface data {
 	route?: string | null;
 	text: string;
 	rightIcon?: string;
-	extremeRightIcon?: string; // Optional prop for a second right icon
+	rightLoading?: boolean;
+	extremeRightIcon?: string;
 	onPress?: () => void;
 	onPressExtremeRight?: () => void;
+	extremeRightLoading?: boolean;
 }
 
 export default function Header(props: data) {
@@ -44,21 +46,29 @@ export default function Header(props: data) {
 				</Text>
 			</View>
 			<View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
-				{props.rightIcon && (
-					<AntDesign
-						onPress={props.onPress}
-						name={props.rightIcon}
-						size={24}
-						color="black"
-					/>
+				{props.rightLoading ? (
+					<ActivityIndicator size="small" color={theme.colors.primary} />
+				) : (
+					props.rightIcon && (
+						<AntDesign
+							onPress={props.onPress}
+							name={props.rightIcon}
+							size={24}
+							color="black"
+						/>
+					)
 				)}
-				{props.extremeRightIcon && (
-					<AntDesign
-						onPress={props.onPressExtremeRight}
-						name={props.extremeRightIcon}
-						size={24}
-						color="black"
-					/>
+				{props.extremeRightLoading ? (
+					<ActivityIndicator size="small" color={theme.colors.primary} />
+				) : (
+					props.extremeRightIcon && (
+						<AntDesign
+							onPress={props.onPressExtremeRight}
+							name={props.extremeRightIcon}
+							size={24}
+							color="black"
+						/>
+					)
 				)}
 			</View>
 		</View>

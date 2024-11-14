@@ -5,19 +5,21 @@ import {
 	FlatList,
 	Dimensions,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
-import { AntDesign, Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Entypo } from "@expo/vector-icons";
 import TimelineButton from "@/components/TimelineButton";
 import { Divider } from "react-native-paper";
 import { useSelector } from "react-redux";
 import { RootState } from "../store"; // Utility function for filtering
 import { formatBalance, getTransactionsForPeriod } from "../services/utils";
 import dayjs from "dayjs";
-import BarGraph from "@/components/graphs/BarGraph";
 import ExpenseItem from "@/components/ExpenseItem";
 import SendVerifyEmail from "@/components/screens/SendVerifyEmail";
+import { CategorizedTransaction } from "../reducers/useCategorySlice";
+import CategorisedTransactionItem from "@/components/CategorisedTransactionItem";
+import { TransactionData } from "../reducers/useExpenseSlice";
 
 export default function Stats() {
 	const { theme } = useTheme();
@@ -29,16 +31,18 @@ export default function Stats() {
 	const [selectedPeriod, setSelectedPeriod] = useState("Month");
 	const [currentDate, setCurrentDate] = useState(dayjs()); // Initialize with current date
 
-	// Utility function to filter expenses and incomes by the selected period
+	// Use memoization to calculate the transactions and balance only when necessary
 	const {
 		totalIncome,
 		totalExpenses,
 		balance,
 		filteredIncomes,
 		filteredExpenses,
-	} = getTransactionsForPeriod(incomes, expenses, selectedPeriod, currentDate);
-
-	// console.log({ totalExpenses, totalIncome });
+	} = useMemo(
+		() =>
+			getTransactionsForPeriod(incomes, expenses, selectedPeriod, currentDate),
+		[incomes, expenses, selectedPeriod, currentDate]
+	);
 
 	const handlePrev = () => {
 		if (selectedPeriod === "Day") {
@@ -77,33 +81,68 @@ export default function Stats() {
 	const formatSelectedPeriod = () => {
 		switch (selectedPeriod) {
 			case "Day":
-				return currentDate.format("DD MMM YYYY"); // e.g., 20 Sep 2024
+				return currentDate.format("DD MMM YYYY");
 			case "Week":
 				const startOfWeek = currentDate.startOf("week");
 				const endOfWeek = currentDate.endOf("week");
 				return `${startOfWeek.format("DD MMM")} - ${endOfWeek.format(
 					"DD MMM YYYY"
-				)}`; // e.g., 16-23 Sep 2024
+				)}`;
 			case "Month":
-				return currentDate.format("MMM YYYY"); // e.g., Sep 2024
+				return currentDate.format("MMM YYYY");
 			case "Year":
-				return currentDate.format("YYYY"); // e.g., 2024
+				return currentDate.format("YYYY");
 			default:
 				return "";
 		}
 	};
 
-	// Disable right arrow if current date is today for all periods
 	const disableNext =
 		(selectedPeriod === "Day" && currentDate.isSame(dayjs(), "day")) ||
 		(selectedPeriod === "Week" && currentDate.isSame(dayjs(), "week")) ||
 		(selectedPeriod === "Month" && currentDate.isSame(dayjs(), "month")) ||
 		(selectedPeriod === "Year" && currentDate.isSame(dayjs(), "year"));
 
-	const combinedTransactions = [
-		...filteredIncomes.map((income) => ({ ...income, type: "income" })),
-		...filteredExpenses.map((expense) => ({ ...expense, type: "expense" })),
-	].sort((a, b) => dayjs(b.date).diff(dayjs(a.date)));
+	// Group the transactions by category and calculate the sum of each category's amount
+	const categorizedTransactions = useMemo(() => {
+		const acc: { [key: string]: CategorizedTransaction } = {}; // Initialize accumulator
+
+		// Process incomes first
+		filteredIncomes.forEach((income) => {
+			const category = categories.find((cat) => cat.id === income.category.id);
+
+			if (category) {
+				if (!acc[category.id]) {
+					acc[category.id] = {
+						category,
+						transactions: [],
+						totalAmount: 0, // Initialize sum for this category
+					};
+				}
+				acc[category.id].transactions.push(income);
+				acc[category.id].totalAmount += parseFloat(income.amount); // Add income amount
+			}
+		});
+
+		// Process expenses next
+		filteredExpenses.forEach((expense) => {
+			const category = categories.find((cat) => cat.id === expense.category.id);
+
+			if (category) {
+				if (!acc[category.id]) {
+					acc[category.id] = {
+						category,
+						transactions: [],
+						totalAmount: 0, // Initialize sum for this category
+					};
+				}
+				acc[category.id].transactions.push(expense);
+				acc[category.id].totalAmount -= parseFloat(expense.amount); // Subtract expense amount
+			}
+		});
+
+		return acc;
+	}, [filteredIncomes, filteredExpenses, categories]);
 
 	if (!emailVerified) {
 		return <SendVerifyEmail />;
@@ -116,32 +155,15 @@ export default function Stats() {
 					flexDirection: "row",
 					alignItems: "center",
 					justifyContent: "space-between",
-					// paddingHorizontal: 16,
 				}}
 			>
 				<Text style={[theme.fonts.h4Medium]}>Analysis</Text>
-				{/* <TouchableOpacity
-					style={{
-						flexDirection: "row",
-						alignItems: "center",
-						justifyContent: "center",
-						gap: 10,
-					}}
-					onPress={() => {}}
-				>
-					<MaterialCommunityIcons
-						name="export-variant"
-						size={24}
-						color="black"
-					/>
-				</TouchableOpacity> */}
 			</View>
 
 			<View
 				style={{
 					backgroundColor: theme.colors.darkTint,
 					borderRadius: 40,
-					// marginHorizontal: 16,
 					marginTop: 20,
 					padding: 30,
 					gap: 16,
@@ -183,7 +205,6 @@ export default function Stats() {
 					flexDirection: "row",
 					alignItems: "center",
 					justifyContent: "space-between",
-					// paddingHorizontal: 16,
 					marginTop: 20,
 				}}
 			>
@@ -214,7 +235,6 @@ export default function Stats() {
 					flexDirection: "row",
 					alignItems: "center",
 					justifyContent: "space-between",
-					// paddingHorizontal: 16,
 					marginTop: 20,
 				}}
 			>
@@ -246,26 +266,23 @@ export default function Stats() {
 				</TouchableOpacity>
 			</View>
 
-			{/* Activity Title */}
 			<Text style={[theme.fonts.h5Medium, { paddingTop: 20 }]}>Activity</Text>
 		</>
 	);
 
 	return (
-		<SafeAreaView style={{}}>
+		<SafeAreaView>
 			<FlatList
-				data={combinedTransactions}
-				ListHeaderComponent={renderHeader}
-				keyExtractor={(item) => `${item.id}-${item.type}`}
-				renderItem={({ item }) => {
-					return <ExpenseItem item={item} />;
-				}}
+				data={Object.values(categorizedTransactions)}
 				contentContainerStyle={{
 					marginTop: 0,
 					gap: 12,
 					paddingHorizontal: 16,
 					paddingBottom: 20,
 				}}
+				ListHeaderComponent={renderHeader}
+				keyExtractor={(item) => `${item.category.id}`}
+				renderItem={({ item }) => <CategorisedTransactionItem item={item} />}
 			/>
 		</SafeAreaView>
 	);

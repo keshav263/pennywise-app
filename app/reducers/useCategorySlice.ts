@@ -1,5 +1,12 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "../services/axios";
+import { TransactionData } from "./useExpenseSlice";
+
+export interface CategorizedTransaction {
+	category: CategoryData; // Assuming Category is the interface for categories
+	transactions: TransactionData[]; // Array of transactions in this category
+	totalAmount: number; // The sum of amounts for this category
+}
 
 export interface CategoryData {
 	type: string;

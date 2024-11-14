@@ -8,15 +8,16 @@ import {
 	TouchableOpacity,
 	Dimensions,
 	Alert,
+	BackHandler,
 } from "react-native";
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store";
 import { useTheme } from "@/ThemeContext";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AntDesign, FontAwesome, Ionicons } from "@expo/vector-icons";
 import HomeCoverButton from "@/components/HomeCoverButton";
-import { Href, router } from "expo-router";
+import { Href, router, useFocusEffect } from "expo-router";
 import { formatBalance, getLighterColor } from "../services/utils";
 import { getAllExpense } from "../reducers/useExpenseSlice";
 import { getAllIncome } from "../reducers/useIncomeSlice";
@@ -78,6 +79,36 @@ export default function Home() {
 				backgroundColor: theme.colors.lightGrey,
 			}}
 		/>
+	);
+
+	useFocusEffect(
+		useCallback(() => {
+			// Handle back button press to prompt exit confirmation
+			const backHandler = BackHandler.addEventListener(
+				"hardwareBackPress",
+				() => {
+					Alert.alert(
+						"Exit App",
+						"Are you sure you want to exit the app?",
+						[
+							{
+								text: "No",
+								style: "cancel",
+							},
+							{
+								text: "Yes",
+								onPress: () => BackHandler.exitApp(),
+							},
+						],
+						{ cancelable: true }
+					);
+					return true; // Prevent default back action
+				}
+			);
+
+			// Cleanup the event listener on focus change
+			return () => backHandler.remove();
+		}, [])
 	);
 
 	useEffect(() => {
