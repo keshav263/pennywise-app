@@ -24,6 +24,9 @@ export interface TransactionData {
 	amount: string;
 	date: string;
 	type: string;
+	direction?: "in" | "out";
+	fromAccount?: number; // Optional for transfers
+	toAccount?: number;
 }
 
 export interface TransactionPopulatedData {

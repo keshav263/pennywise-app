@@ -17,7 +17,9 @@ import { formatBalance } from "@/app/services/utils";
 export default function Index() {
 	const { accountId } = useLocalSearchParams();
 	const { theme } = useTheme();
-	const { accounts, status } = useSelector((state: RootState) => state.account);
+	const { accounts, status, accountTransfers } = useSelector(
+		(state: RootState) => state.account
+	);
 	const { expenses } = useSelector((state: RootState) => state.expense);
 	const { incomes } = useSelector((state: RootState) => state.income);
 	const bottomSheetModalRef = useRef<BottomSheetModal>(null);
@@ -31,7 +33,36 @@ export default function Index() {
 		name: "",
 	});
 
+	console.log({ accountTransfers });
+
 	const combinedTransactions = useMemo(() => {
+		const filteredTransfers = accountTransfers
+			.filter(
+				(txn) =>
+					txn.fromAccountId.toString() === accountId ||
+					txn.toAccountId.toString() === accountId
+			)
+			.map((txn) => ({
+				...txn,
+				category: {
+					type: "transfer",
+					id: "transfer-category",
+					name: "Transfer",
+					description: "Account transfer",
+					icon: "swap", // Ant Design icon for swap (transfer)
+					color: "#2f74c0", // Example color for transfer category
+				},
+				account: txn.fromAccountId,
+				amount: txn.amount,
+				type: "TRANSFER", // Indicate the type of transaction
+				direction:
+					txn.toAccountId.toString() === accountId
+						? "in"
+						: ("out" as "in" | "out"), // Incoming or outgoing transfer
+			}));
+
+		console.log({ filteredTransfers });
+
 		const filteredExpenses = expenses.filter(
 			(expense) => expense.account.toString() === accountId
 		);
@@ -39,10 +70,10 @@ export default function Index() {
 			(income) => income.account.toString() === accountId
 		);
 
-		return [...filteredExpenses, ...filteredIncomes].sort(
+		return [...filteredExpenses, ...filteredIncomes, ...filteredTransfers].sort(
 			(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
 		);
-	}, [expenses, incomes, accountId]);
+	}, [expenses, incomes, accountId, accountTransfers]);
 
 	useEffect(() => {
 		setTransactions(combinedTransactions);
@@ -101,7 +132,7 @@ export default function Index() {
 		<View style={styles.headerContainer}>
 			<Text style={theme.fonts.captionMedium}>Available Balance</Text>
 			<Text style={theme.fonts.smallTitleRegular}>
-				{formatBalance(parseFloat(data.balance || 0))}
+				{formatBalance(parseFloat(data.balance || "0"))}
 			</Text>
 			<Text style={theme.fonts.tinyRegular}>
 				Incorrect balance?{" "}
@@ -143,6 +174,7 @@ export default function Index() {
 				ListHeaderComponent={renderHeader}
 				ListEmptyComponent={renderEmptyList}
 				data={transactions}
+				showsVerticalScrollIndicator={false}
 				contentContainerStyle={styles.flatListContentContainer}
 				keyExtractor={(item) => item.id.toString() + item.type}
 				renderItem={({ item }) => <TransactionItem item={item} />}

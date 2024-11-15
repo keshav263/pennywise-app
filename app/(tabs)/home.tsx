@@ -21,7 +21,10 @@ import { Href, router, useFocusEffect } from "expo-router";
 import { formatBalance, getLighterColor } from "../services/utils";
 import { getAllExpense } from "../reducers/useExpenseSlice";
 import { getAllIncome } from "../reducers/useIncomeSlice";
-import { getAllAccounts } from "../reducers/useAccountSlice";
+import {
+	getAllAccounts,
+	getAllAccountTransfers,
+} from "../reducers/useAccountSlice";
 import { getAllCategory } from "../reducers/useCategorySlice";
 import { getAllBudgets } from "../reducers/useBudgetSlice";
 import { getUser, sendVerifyEmail } from "../reducers/useAuthSlice";
@@ -60,6 +63,8 @@ export default function Home() {
 	const {
 		status: aes,
 		isAccountsFetched,
+		isAccountTransfersFetched,
+		accountTransfers,
 		accounts,
 	} = useSelector((state: RootState) => state.account);
 	const { status: cs, isCategoriesFetched } = useSelector(
@@ -143,6 +148,11 @@ export default function Home() {
 		if (!isAccountsFetched && aes === "idle") {
 			console.log("Accounts fetched");
 			dispatch(getAllAccounts());
+		}
+
+		if (!isAccountTransfersFetched && aes === "idle") {
+			console.log("Account transfers fetched");
+			dispatch(getAllAccountTransfers());
 		}
 
 		if (!isBudgetsFetched && bs === "idle") {

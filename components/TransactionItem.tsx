@@ -30,6 +30,8 @@ export default function TransactionItem(props: IncomeProps) {
 	return (
 		<TouchableOpacity
 			onPress={() => {
+				if (props.item.type === "TRANSFER") return;
+
 				router.push({
 					pathname: "/(tabs)/txn",
 					params: {
@@ -66,7 +68,7 @@ export default function TransactionItem(props: IncomeProps) {
 					flexDirection: "row",
 					alignItems: "center",
 					justifyContent: "space-between",
-					width: "80%",
+					flex: 1,
 				}}
 			>
 				<View style={{ gap: 6 }}>
@@ -86,7 +88,12 @@ export default function TransactionItem(props: IncomeProps) {
 					style={{ gap: 6, justifyContent: "flex-end", alignItems: "flex-end" }}
 				>
 					<Text style={[theme.fonts.subtitleMedium]}>
-						{props.item.type === "EXPENSE" ? "-" : "+"} {formattedAmount}
+						{props.item.type === "EXPENSE" ? "-" : ""}
+						{props.item.type === "INCOME" ? "-" : ""}
+						{props.item.direction === "in" ? "+" : ""}
+						{props.item.direction === "out" ? "-" : ""}
+
+						{formattedAmount}
 					</Text>
 					<Text
 						style={[

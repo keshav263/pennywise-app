@@ -9,11 +9,63 @@ export interface AccountData {
 	linkedPaymentModes: string[];
 }
 
+export interface AccountTransferData {
+	id: number;
+	notes: string;
+	amount: string;
+	fromAccountId: number;
+	toAccountId: number;
+	date: string;
+}
+
 const initialState = {
 	accounts: [] as AccountData[],
+	accountTransfers: [] as AccountTransferData[],
 	status: "idle" as "idle" | "loading" | "succeeded" | "failed",
 	isAccountsFetched: false,
+	isAccountTransfersFetched: false,
 };
+
+export const getAllAccountTransfers = createAsyncThunk(
+	"account/getAllAccountTransfers",
+	async (_, { rejectWithValue }) => {
+		try {
+			const response = await axiosInstance.get("/user/accounts/transfers");
+			console.log(JSON.stringify(response.data, null, 2));
+			return response.data; // Assuming the response returns the new category details
+		} catch (error: any) {
+			return rejectWithValue(
+				error.response?.data?.message || "Failed to get all the transfers"
+			);
+		}
+	}
+);
+
+export const createAccountTransfer = createAsyncThunk(
+	"account/createAccountTransfer",
+	async (
+		data: {
+			notes: string;
+			amount: string;
+			fromAccountId: number;
+			toAccountId: number;
+		},
+		{ rejectWithValue, dispatch }
+	) => {
+		try {
+			const response = await axiosInstance.post(
+				"/user/accounts/transfers",
+				data
+			);
+			dispatch(updateAccountBalanceOnTransfer(response.data));
+			return response.data; // Assuming the response returns the new category details
+		} catch (error: any) {
+			return rejectWithValue(
+				error.response?.data?.message || "Failed to create account transfer"
+			);
+		}
+	}
+);
 
 export const deleteAccount = createAsyncThunk(
 	"account/deleteAccount",
@@ -99,6 +151,27 @@ const accountSlice = createSlice({
 	name: "account",
 	initialState,
 	reducers: {
+		updateAccountBalanceOnTransfer: (
+			state,
+			action: PayloadAction<AccountTransferData>
+		) => {
+			const { fromAccountId, toAccountId, amount } = action.payload;
+
+			const fromAcc = state.accounts.find((acc) => acc.id === fromAccountId);
+			const toAcc = state.accounts.find((acc) => acc.id === toAccountId);
+
+			if (fromAcc && toAcc) {
+				// Convert balance and amount to numbers for arithmetic
+				const balance = Number(fromAcc.balance) || 0;
+				const toBalance = Number(toAcc.balance) || 0;
+				const transactionAmount = Number(amount) || 0;
+
+				// Perform the arithmetic operation
+				fromAcc.balance = (balance - transactionAmount).toString(); // Convert back to string
+				toAcc.balance = (toBalance + transactionAmount).toString(); // Convert back to string
+			}
+		},
+
 		setAccounts: (state, action: PayloadAction<AccountData[]>) => {
 			state.accounts = action.payload;
 		},
@@ -191,6 +264,18 @@ const accountSlice = createSlice({
 			});
 
 		builder
+			.addCase(createAccountTransfer.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(createAccountTransfer.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				state.accountTransfers.push(action.payload);
+			})
+			.addCase(createAccountTransfer.rejected, (state) => {
+				state.status = "failed";
+			});
+
+		builder
 			.addCase(editAccount.pending, (state) => {
 				state.status = "loading";
 			})
@@ -231,6 +316,19 @@ const accountSlice = createSlice({
 			.addCase(getAllAccounts.rejected, (state) => {
 				state.status = "failed";
 			});
+
+		builder
+			.addCase(getAllAccountTransfers.pending, (state) => {
+				state.status = "loading";
+			})
+			.addCase(getAllAccountTransfers.fulfilled, (state, action) => {
+				state.status = "succeeded";
+				state.accountTransfers = action.payload;
+				state.isAccountTransfersFetched = true; // Assuming the API response directly returns the account data
+			})
+			.addCase(getAllAccountTransfers.rejected, (state) => {
+				state.status = "failed";
+			});
 	},
 });
 
@@ -240,5 +338,6 @@ export const {
 	deleteTransaction,
 	updateTransaction,
 	logout,
+	updateAccountBalanceOnTransfer,
 } = accountSlice.actions;
 export default accountSlice.reducer;

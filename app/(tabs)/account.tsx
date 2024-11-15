@@ -31,10 +31,11 @@ import AccountSheet from "@/components/bottom-sheet/account";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store";
 import { getAllAccounts } from "../reducers/useAccountSlice";
-import { ActivityIndicator } from "react-native-paper";
+import { ActivityIndicator, Divider } from "react-native-paper";
 import { Href, router } from "expo-router";
 import { formatBalance } from "../services/utils";
 import SendVerifyEmail from "@/components/screens/SendVerifyEmail";
+import FundsItem from "@/components/FundsItem";
 
 export default function account() {
 	const { theme } = useTheme();
@@ -138,45 +139,67 @@ export default function account() {
 				/>
 			</View>
 
-			{accounts.length > 1 ? (
-				<FlatList
-					data={accounts}
-					style={{ paddingHorizontal: 16, marginTop: 16 }}
-					ListHeaderComponent={
-						<View
-							style={{
-								flexDirection: "row",
-								alignItems: "center",
-								gap: 10,
-							}}
-						>
-							<MaterialIcons
-								name="account-balance"
-								size={18}
-								color="black"
-								style={{ width: 16 }}
-							/>
-							<Text style={[theme.fonts.body]}>Accounts</Text>
-						</View>
-					}
-					ListHeaderComponentStyle={{ marginBottom: 10 }}
-					ItemSeparatorComponent={() => <View style={{ marginVertical: 4 }} />}
-					renderItem={({ item }) =>
-						item.name !== "Cash" && (
+			{accounts.length > 1 && (
+				<View style={{ paddingHorizontal: 16, marginTop: 16, gap: 6 }}>
+					<View
+						style={{
+							flexDirection: "row",
+							alignItems: "center",
+							gap: 10,
+							marginBottom: 10,
+						}}
+					>
+						<MaterialIcons
+							name="account-balance"
+							size={18}
+							color="black"
+							style={{ width: 16 }}
+						/>
+						<Text style={[theme.fonts.body]}>Accounts</Text>
+					</View>
+					{accounts.map((item, index) => {
+						if (item.name === "Cash") return <View key={item.id}></View>;
+
+						return (
 							<AccountItem
 								onPress={() => {
 									router.push(`/account/${item.id}` as Href);
 								}}
 								key={item.id}
 								name={item.name}
-								balance={item.balance}
+								balance={parseFloat(item.balance)}
 							/>
-						)
-					}
-				/>
-			) : (
-				<></>
+						);
+					})}
+				</View>
 			)}
+
+			<View
+				style={{
+					gap: 10,
+					marginVertical: 10,
+					paddingHorizontal: 16,
+					marginTop: 20,
+				}}
+			>
+				<View
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+						gap: 10,
+						marginBottom: 6,
+					}}
+				>
+					<FontAwesome name="cogs" size={18} style={{ width: 16 }} />
+					<Text style={[theme.fonts.body]}>Other features</Text>
+				</View>
+				<FundsItem
+					name="Transfer funds"
+					onPress={() => {
+						router.push("/account/transfer-amount");
+					}}
+				/>
+			</View>
 
 			<AccountSheet bottomSheetModalRef={bottomSheetModalRef} />
 		</SafeAreaView>
