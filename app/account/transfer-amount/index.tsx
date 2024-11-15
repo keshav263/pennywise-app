@@ -62,6 +62,24 @@ export default function TransferBalance() {
 			return;
 		}
 
+		const fromAccount = accounts.find(
+			(account) => account.id === data.fromAccountId
+		);
+
+		// Validate the balance
+		if (!fromAccount) {
+			Alert.alert("Error", "Source account not found.");
+			return;
+		}
+
+		if (parseFloat(fromAccount.balance) < parseFloat(data.amount)) {
+			Alert.alert(
+				"Insufficient Balance",
+				`The source account does not have enough balance to transfer. Available balance: ${fromAccount.balance}`
+			);
+			return;
+		}
+
 		try {
 			const action = await dispatch(
 				createAccountTransfer({
