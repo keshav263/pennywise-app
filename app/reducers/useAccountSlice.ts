@@ -31,7 +31,7 @@ export const getAllAccountTransfers = createAsyncThunk(
 	async (_, { rejectWithValue }) => {
 		try {
 			const response = await axiosInstance.get("/user/accounts/transfers");
-			console.log(JSON.stringify(response.data, null, 2));
+
 			return response.data; // Assuming the response returns the new category details
 		} catch (error: any) {
 			return rejectWithValue(
