@@ -1,18 +1,20 @@
 import React from "react";
 import { View, Text, FlatList, StyleSheet, Dimensions } from "react-native";
-import { ActivityIndicator } from "react-native-paper";
+import { ActivityIndicator, FAB } from "react-native-paper";
 import { useSelector } from "react-redux";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
 import Header from "@/components/Header";
 import ExpenseItem from "@/components/ExpenseItem";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { RootState } from "../store";
 
 const { width: screenWidth } = Dimensions.get("window");
 
 export default function Index() {
 	const { expenses } = useSelector((state: RootState) => state.expense);
-	const theme = useTheme();
+	const { theme } = useTheme();
 
 	// Horizontal padding
 	const horizontalPadding = 16;
@@ -40,6 +42,12 @@ export default function Index() {
 					</View>
 				}
 			/>
+			<FAB
+				icon="plus"
+				style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+				onPress={() => router.push("/(tabs)/txn")}
+				color="#fff"
+			/>
 		</SafeAreaView>
 	);
 }
@@ -49,5 +57,12 @@ const styles = StyleSheet.create({
 		flex: 1,
 		justifyContent: "center",
 		alignItems: "center",
+	},
+	fab: {
+		position: "absolute",
+		margin: 16,
+		right: 0,
+		bottom: 20,
+		borderRadius: 40,
 	},
 });

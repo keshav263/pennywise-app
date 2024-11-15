@@ -37,6 +37,8 @@ export default function index() {
 		(state: RootState) => state.category.categories
 	);
 
+	const { status } = useSelector((state: RootState) => state.budget);
+
 	const dispatch = useDispatch<AppDispatch>();
 
 	const ref = useRef<BottomSheetModal>(null);
@@ -294,7 +296,7 @@ export default function index() {
 			</View>
 
 			<Button
-				loading={false}
+				loading={status === "loading"}
 				text="Save"
 				onPress={onSave}
 				style={{

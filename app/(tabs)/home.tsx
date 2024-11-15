@@ -10,7 +10,7 @@ import {
 	Alert,
 	BackHandler,
 } from "react-native";
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store";
 import { useTheme } from "@/ThemeContext";
@@ -69,6 +69,8 @@ export default function Home() {
 	const { status: bs, isBudgetsFetched } = useSelector(
 		(state: RootState) => state.budget
 	);
+
+	const [showBalance, setShowBalance] = useState<boolean>(false);
 
 	const dispatch = useDispatch<AppDispatch>();
 
@@ -250,23 +252,65 @@ export default function Home() {
 						</View> */}
 					</View>
 
-					<View style={{ marginTop: "20%" }}>
-						<Text
-							style={[
-								theme.fonts.subtitle,
-								{ color: "rgba(243, 245, 247,0.8)" },
-							]}
-						>
-							Balance
-						</Text>
-						<Text style={[theme.fonts.bigTitleMedium, { color: "#fff" }]}>
-							{formatBalance(
-								accounts.reduce(
-									(acc, curr) => acc + Number(curr.balance), // Convert balance to number
-									0 // Initial value is 0
-								)
-							)}
-						</Text>
+					<View
+						style={{
+							marginTop: "20%",
+						}}
+					>
+						<View style={{}}>
+							<Text
+								style={[
+									theme.fonts.subtitle,
+									{ color: "rgba(243, 245, 247,0.8)" },
+								]}
+							>
+								Balance
+							</Text>
+							<View style={{ flexDirection: "row", alignItems: "center" }}>
+								{showBalance ? (
+									<Text style={[theme.fonts.bigTitleMedium, { color: "#fff" }]}>
+										{formatBalance(
+											accounts.reduce(
+												(acc, curr) => acc + Number(curr.balance), // Convert balance to number
+												0 // Initial value is 0
+											)
+										)}
+									</Text>
+								) : (
+									<View
+										style={{
+											height: 62,
+											alignItems: "center",
+											overflow: "hidden",
+										}}
+									>
+										<Text
+											style={[
+												theme.fonts.bigTitleMedium,
+
+												{
+													color: "#fff",
+													paddingTop: 20,
+												},
+											]}
+										>
+											*******
+										</Text>
+									</View>
+								)}
+
+								<TouchableOpacity
+									onPress={() => setShowBalance(!showBalance)}
+									style={{ marginLeft: 10 }}
+								>
+									<Ionicons
+										name={showBalance ? "eye" : "eye-off"}
+										size={20}
+										color="#fff"
+									/>
+								</TouchableOpacity>
+							</View>
+						</View>
 					</View>
 					<View
 						style={{

@@ -1,6 +1,6 @@
 import { View, Text, FlatList, StyleSheet, Dimensions } from "react-native";
 import React, { useEffect } from "react";
-import { ActivityIndicator } from "react-native-paper";
+import { ActivityIndicator, FAB } from "react-native-paper";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../store";
 import { getAllExpense } from "../reducers/useExpenseSlice";
@@ -10,11 +10,14 @@ import Header from "@/components/Header";
 import ExpenseItem from "@/components/ExpenseItem";
 import { getAllIncome } from "../reducers/useIncomeSlice";
 import IncomeItem from "@/components/IncomeItem";
+import { router } from "expo-router";
 
 const { width: screenWidth } = Dimensions.get("window");
 
 export default function index() {
 	const { incomes } = useSelector((state: RootState) => state.income);
+
+	const { theme } = useTheme();
 
 	// Horizontal padding
 	const horizontalPadding = 16;
@@ -36,6 +39,12 @@ export default function index() {
 					</View>
 				}
 			/>
+			<FAB
+				icon="plus"
+				style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+				onPress={() => router.push("/(tabs)/txn")}
+				color="#fff"
+			/>
 		</SafeAreaView>
 	);
 }
@@ -44,5 +53,12 @@ const styles = StyleSheet.create({
 		flex: 1,
 		justifyContent: "center",
 		alignItems: "center",
+	},
+	fab: {
+		position: "absolute",
+		margin: 16,
+		right: 0,
+		bottom: 20,
+		borderRadius: 40,
 	},
 });
