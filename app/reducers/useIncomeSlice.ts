@@ -57,6 +57,7 @@ export const createIncome = createAsyncThunk(
 			accountId: number;
 			amount: number;
 			date: string;
+			notes: string;
 		},
 		{ rejectWithValue, dispatch }
 	) => {
@@ -102,6 +103,7 @@ export const editIncome = createAsyncThunk(
 			accountId: number;
 			amount: number;
 			date: string;
+			notes: string;
 		},
 		{ rejectWithValue, dispatch, getState }
 	) => {

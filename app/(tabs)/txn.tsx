@@ -75,6 +75,7 @@ const index = () => {
 		account: accounts[0],
 		amount: "0",
 		date: new Date().toISOString(),
+		notes: "",
 		category: categories[0] || {
 			type: "",
 			id: "",
@@ -178,6 +179,7 @@ const index = () => {
 							accountId: data.account.id,
 							amount: parseInt(data.amount),
 							date: data.date,
+							notes: data.notes || "",
 						})
 					);
 
@@ -212,6 +214,7 @@ const index = () => {
 							accountId: data.account.id.toString(),
 							amount: data.amount,
 							date: data.date,
+							notes: data.notes || "",
 						})
 					);
 					if (createExpense.fulfilled.match(action)) {
@@ -252,6 +255,7 @@ const index = () => {
 							accountId: data.account.id,
 							amount: parseInt(data.amount),
 							date: data.date,
+							notes: data.notes || "",
 						})
 					);
 
@@ -286,6 +290,7 @@ const index = () => {
 							accountId: data.account.id,
 							amount: parseInt(data.amount),
 							date: data.date,
+							notes: data.notes || "",
 						})
 					);
 					if (createIncome.fulfilled.match(action)) {
@@ -724,6 +729,54 @@ const index = () => {
 							<Text style={[theme.fonts.h5Regular]}>{data.account.name}</Text>
 						</View>
 					</TouchableOpacity>
+				</View>
+				<View
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+					}}
+				>
+					<View
+						style={{
+							alignItems: "center",
+							// alignSelf: "flex-end",
+							width: "10%",
+						}}
+					>
+						<FontAwesome
+							name="paperclip"
+							size={24}
+							color={data.category.color}
+						/>
+					</View>
+					<View
+						style={{
+							gap: 2,
+							marginLeft: 15,
+
+							width: "100%",
+						}}
+					>
+						<Text style={[theme.fonts.tinyRegular]}>Notes</Text>
+						<TextInput
+							placeholder="Add notes"
+							value={data.notes}
+							onChangeText={(value) => {
+								setData({ ...data, notes: value });
+							}}
+							multiline={true}
+							numberOfLines={3}
+							style={[
+								theme.fonts.h5Regular,
+
+								{
+									borderBottomWidth: 0,
+									width: "100%",
+								},
+							]}
+							keyboardType="ascii-capable" // Opens numeric keypad on mobile
+						/>
+					</View>
 				</View>
 			</View>
 			<Button

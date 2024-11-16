@@ -27,6 +27,7 @@ export interface TransactionData {
 	direction?: "in" | "out";
 	fromAccount?: number; // Optional for transfers
 	toAccount?: number;
+	notes?: string;
 }
 
 export interface TransactionPopulatedData {
@@ -36,6 +37,7 @@ export interface TransactionPopulatedData {
 	amount: string;
 	date: string;
 	type: string;
+	notes?: string;
 }
 
 const initialState = {
@@ -90,6 +92,7 @@ export const createExpense = createAsyncThunk(
 			accountId: string;
 			amount: string;
 			date: string;
+			notes: string;
 		},
 		{ rejectWithValue, dispatch }
 	) => {
@@ -132,6 +135,7 @@ export const editExpense = createAsyncThunk(
 			accountId: number;
 			amount: number;
 			date: string;
+			notes: string;
 		},
 		{ rejectWithValue, dispatch, getState }
 	) => {
