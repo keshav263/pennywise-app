@@ -1,8 +1,8 @@
-import { View, Text, Image, TouchableOpacity } from "react-native";
+import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
-import { Ionicons } from "@expo/vector-icons";
+import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import FeatureItem from "@/components/FeatureItem";
 import { Divider } from "react-native-paper";
 import AllOptions from "@/components/OptionsButton";
@@ -126,6 +126,7 @@ export default function user() {
 					</>
 				)}
 			</View>
+
 			<Divider style={{ marginVertical: 24 }} />
 			<Text
 				style={[
@@ -142,7 +143,7 @@ export default function user() {
 			</Text>
 			<View
 				style={{
-					paddingHorizontal: 16,
+					paddingHorizontal: 8,
 					gap: 10,
 				}}
 			>
@@ -151,3 +152,15 @@ export default function user() {
 		</SafeAreaView>
 	);
 }
+
+const styles = StyleSheet.create({
+	optionButton: {
+		flexDirection: "row",
+		alignItems: "center",
+		padding: 12,
+		borderRadius: 8,
+		marginBottom: 8,
+		gap: 12,
+		backgroundColor: "red",
+	},
+});

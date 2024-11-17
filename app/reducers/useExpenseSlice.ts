@@ -169,7 +169,7 @@ export const editExpense = createAsyncThunk(
 );
 
 const expenseSlice = createSlice({
-	name: "category",
+	name: "expense",
 	initialState,
 	reducers: {
 		logout: (state) => {

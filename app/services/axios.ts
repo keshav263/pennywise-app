@@ -5,7 +5,7 @@ import axios from "axios";
 const excludedRoutes = ["/auth/login", "/auth/register"];
 
 const axiosInstance = axios.create({
-	baseURL: "https://api.arctiqlabs.in/api/v1", // your base URL here
+	baseURL: "http://localhost:8080/api/v1", // your base URL here
 });
 
 // Add a request interceptor
