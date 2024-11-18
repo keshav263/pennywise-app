@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import { BudgetData } from "../reducers/useBudgetSlice";
+import { store } from "../store";
 
 // Extend dayjs with necessary plugins
 dayjs.extend(isSameOrBefore);
@@ -27,9 +28,12 @@ export const getLighterColor = (hex: string, percent: number) => {
 };
 
 export const formatBalance = (balance: number) => {
+	const state = store.getState();
+	const currency = state.settings.currency;
+
 	return new Intl.NumberFormat("en-IN", {
 		style: "currency",
-		currency: "INR",
+		currency,
 		maximumFractionDigits: 0,
 	}).format(balance);
 };

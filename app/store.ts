@@ -7,6 +7,7 @@ import incomeReducer from "./reducers/useIncomeSlice";
 import userReducer from "./reducers/useUserSlice";
 import budgetReducer from "./reducers/useBudgetSlice";
 import recurringExpenseReducer from "./reducers/useRecurringExpenseSlice";
+import settingsReducer from "./reducers/useSettingsSlice";
 
 export const store = configureStore({
 	reducer: {
@@ -18,6 +19,7 @@ export const store = configureStore({
 		budget: budgetReducer,
 		user: userReducer,
 		recurringExpense: recurringExpenseReducer,
+		settings: settingsReducer,
 	},
 });
 

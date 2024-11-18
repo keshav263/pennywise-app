@@ -112,6 +112,25 @@ export default function AllOptions() {
 				</Text>
 			</TouchableOpacity>
 			<TouchableOpacity
+				onPress={() => {
+					router.push("/user/currency" as Href);
+				}}
+				style={styles.optionButton}
+			>
+				<MaterialIcons
+					name={"currency-rupee"}
+					size={24}
+					style={{
+						width: 28,
+						textAlign: "center",
+					}}
+					color={theme.colors.dark}
+				/>
+				<Text style={[theme.fonts.body, { color: theme.colors.text }]}>
+					Currency
+				</Text>
+			</TouchableOpacity>
+			<TouchableOpacity
 				key="logout"
 				onPress={handleLogout}
 				style={styles.optionButton}

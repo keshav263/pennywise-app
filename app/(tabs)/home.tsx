@@ -29,9 +29,8 @@ import { getAllCategory } from "../reducers/useCategorySlice";
 import { getAllBudgets } from "../reducers/useBudgetSlice";
 import { getUser, sendVerifyEmail } from "../reducers/useAuthSlice";
 import { Video, ResizeMode } from "expo-av";
-import Button from "@/components/Themed/Button";
-import Toast from "react-native-root-toast";
 import SendVerifyEmail from "@/components/screens/SendVerifyEmail";
+import { initializeCurrency } from "../reducers/useSettingsSlice";
 
 const { width: screenWidth } = Dimensions.get("window");
 
@@ -71,6 +70,8 @@ export default function Home() {
 		(state: RootState) => state.category
 	);
 
+	const { isInitialized } = useSelector((state: RootState) => state.settings);
+
 	const { status: bs, isBudgetsFetched } = useSelector(
 		(state: RootState) => state.budget
 	);
@@ -87,6 +88,13 @@ export default function Home() {
 			}}
 		/>
 	);
+
+	useEffect(() => {
+		console.log("Initialized currency");
+		if (!isInitialized) {
+			dispatch(initializeCurrency());
+		}
+	}, []);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -456,10 +464,7 @@ export default function Home() {
 								<Text
 									style={[theme.fonts.h4Medium, { color: theme.colors.dark }]}
 								>
-									{new Intl.NumberFormat("en-IN", {
-										style: "currency",
-										currency: "INR",
-									}).format(item.amount)}
+									{formatBalance(Number(item.amount))}
 								</Text>
 							</TouchableOpacity>
 						);

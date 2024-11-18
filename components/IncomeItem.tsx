@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
 import { TransactionData } from "@/app/reducers/useExpenseSlice";
 import { AntDesign, FontAwesome } from "@expo/vector-icons";
-import { getLighterColor } from "@/app/services/utils";
+import { formatBalance, getLighterColor } from "@/app/services/utils";
 import { useTheme } from "@/ThemeContext";
 import { formatDistanceToNow } from "date-fns";
 import { useSelector } from "react-redux";
@@ -21,11 +21,6 @@ export default function IncomeItem(props: IncomeProps) {
 	const formattedDate = formatDistanceToNow(new Date(props.item.date), {
 		addSuffix: true, // To add "ago"
 	});
-
-	const formattedAmount = new Intl.NumberFormat("en-IN", {
-		style: "currency",
-		currency: "INR",
-	}).format(Number(props.item.amount));
 
 	return (
 		<TouchableOpacity
@@ -85,7 +80,9 @@ export default function IncomeItem(props: IncomeProps) {
 				<View
 					style={{ gap: 6, justifyContent: "flex-end", alignItems: "flex-end" }}
 				>
-					<Text style={[theme.fonts.subtitleMedium]}>+ {formattedAmount}</Text>
+					<Text style={[theme.fonts.subtitleMedium]}>
+						+ {formatBalance(Number(props.item.amount))}
+					</Text>
 					<Text
 						style={[
 							theme.fonts.captionRegular,
