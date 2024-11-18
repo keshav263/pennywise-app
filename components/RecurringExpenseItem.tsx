@@ -30,14 +30,16 @@ export default function RecurringExpenseItem(props: RecurringExpenseItemProps) {
 
 	const category: CategoryData = useMemo(() => {
 		return (
-			categories.find((c) => c.id === props.item.categoryId) || defaultCategory
+			categories.find(
+				(c) => c.id.toString() === props.item.categoryId.toString()
+			) || defaultCategory
 		);
 	}, [props.item.categoryId]);
 
 	return (
 		<TouchableOpacity
 			onPress={() => {
-				router.push(("/recurring-expenses/" + props.item.id) as Href);
+				router.push(("/recurring-expenses/" + props.item.id + "/view") as Href);
 			}}
 			style={{
 				flexDirection: "row",
