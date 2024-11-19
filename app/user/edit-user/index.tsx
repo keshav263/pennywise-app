@@ -57,6 +57,7 @@ export default function index() {
 
 			const action = await dispatch(uploadProfilePicture(file));
 			if (uploadProfilePicture.fulfilled.match(action)) {
+				router.replace("/(tabs)/user");
 				Alert.alert("Success", "Profile picture updated successfully.");
 			} else {
 				const errorMessage = action.payload as string;
@@ -85,7 +86,7 @@ export default function index() {
 			);
 			if (updateUserDetails.fulfilled.match(action)) {
 				Alert.alert("Success", "User details edited successfully");
-				router.replace("/user");
+				router.replace("/(tabs)/user");
 			} else if (updateUserDetails.rejected.match(action)) {
 				const errorMessage = action.payload as string;
 				Alert.alert("Error", errorMessage || "Something went wrong.");
