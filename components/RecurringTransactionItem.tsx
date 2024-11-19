@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import React, { useMemo } from "react";
-import { RecurringExpenseData } from "@/app/reducers/useRecurringExpenseSlice";
+import { RecurringTransactionData } from "@/app/reducers/useRecurringTransactionSlice";
 import { formatBalance, getLighterColor } from "@/app/services/utils";
 import { AntDesign } from "@expo/vector-icons";
 import { useSelector } from "react-redux";
@@ -9,8 +9,8 @@ import { CategoryData } from "@/app/reducers/useCategorySlice";
 import { useTheme } from "@/ThemeContext";
 import { Href, router } from "expo-router";
 
-interface RecurringExpenseItemProps {
-	item: RecurringExpenseData;
+interface RecurringTransactionItemProps {
+	item: RecurringTransactionData;
 }
 
 const defaultCategory: CategoryData = {
@@ -22,7 +22,9 @@ const defaultCategory: CategoryData = {
 	description: "",
 };
 
-export default function RecurringExpenseItem(props: RecurringExpenseItemProps) {
+export default function RecurringTransactionItem(
+	props: RecurringTransactionItemProps
+) {
 	const { theme } = useTheme();
 	const { categories } = useSelector((state: RootState) => state.category);
 
@@ -39,7 +41,9 @@ export default function RecurringExpenseItem(props: RecurringExpenseItemProps) {
 	return (
 		<TouchableOpacity
 			onPress={() => {
-				router.push(("/recurring-expenses/" + props.item.id + "/view") as Href);
+				router.push(
+					("/recurring-transactions/" + props.item.id + "/view") as Href
+				);
 			}}
 			style={{
 				flexDirection: "row",
@@ -83,6 +87,7 @@ export default function RecurringExpenseItem(props: RecurringExpenseItemProps) {
 					style={{ gap: 6, justifyContent: "flex-end", alignItems: "flex-end" }}
 				>
 					<Text style={[theme.fonts.subtitleMedium]}>
+						{props.item.type === "EXPENSE" ? "-" : "+"}{" "}
 						{formatBalance(props.item.amount)}
 					</Text>
 					<Text

@@ -6,6 +6,7 @@ import {
 	ScrollView,
 	StyleSheet,
 	Alert,
+	TouchableOpacity,
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,34 +14,36 @@ import { useTheme } from "@/ThemeContext";
 import Header from "@/components/Header";
 import Button from "@/components/Themed/Button";
 import {
-	createRecurringExpense,
-	deleteRecurringExpense,
-	editRecurringExpense,
-	RecurringExpenseData,
-} from "@/app/reducers/useRecurringExpenseSlice";
+	createRecurringTransaction,
+	deleteRecurringTransaction,
+	editRecurringTransaction,
+	RecurringTransactionData,
+} from "@/app/reducers/useRecurringTransactionSlice";
 import DropDownPicker from "react-native-dropdown-picker";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store";
 import { TextInput } from "react-native-paper";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import { router, useLocalSearchParams } from "expo-router";
+import { getLighterColor } from "@/app/services/utils";
 
 export default function index() {
 	const { theme } = useTheme();
 
-	const { recurringExpenseId } = useLocalSearchParams();
+	const { recurringTransactionId, recurringTransactionType } =
+		useLocalSearchParams();
 
 	const { accounts } = useSelector((state: RootState) => state.account);
 	const { categories } = useSelector((state: RootState) => state.category);
 
-	const { status, recurringExpenses } = useSelector(
-		(state: RootState) => state.recurringExpense
+	const { status, recurringTransactions } = useSelector(
+		(state: RootState) => state.recurringTransaction
 	);
 
 	const dispatch = useDispatch<AppDispatch>();
 	const [showDatePicker, setShowDatePicker] = useState(false);
 
-	const [data, setData] = useState<RecurringExpenseData>({
+	const [data, setData] = useState<RecurringTransactionData>({
 		name: "",
 		startDate: new Date().toISOString().slice(0, 10),
 		endDate: new Date().toISOString().slice(0, 10),
@@ -51,6 +54,7 @@ export default function index() {
 		notes: "",
 		frequency: "DAILY",
 		nextOccurrenceDate: new Date().toISOString(),
+		type: "EXPENSE",
 	});
 
 	const [accountOpen, setAccountOpen] = useState(false);
@@ -73,12 +77,12 @@ export default function index() {
 
 	const handleSave = async () => {
 		try {
-			if (recurringExpenseId === "add") {
-				const action = await dispatch(createRecurringExpense(data));
+			if (recurringTransactionId === "add") {
+				const action = await dispatch(createRecurringTransaction(data));
 
-				if (createRecurringExpense.fulfilled.match(action)) {
-					router.replace("/recurring-expenses");
-				} else if (createRecurringExpense.rejected.match(action)) {
+				if (createRecurringTransaction.fulfilled.match(action)) {
+					router.replace("/recurring-transactions");
+				} else if (createRecurringTransaction.rejected.match(action)) {
 					return Alert.alert("Error", "Something went wrong.");
 				} else {
 					return Alert.alert("Error", "Something went wrong.");
@@ -87,11 +91,11 @@ export default function index() {
 				return;
 			}
 
-			const action = await dispatch(editRecurringExpense(data));
+			const action = await dispatch(editRecurringTransaction(data));
 
-			if (editRecurringExpense.fulfilled.match(action)) {
-				router.replace("/recurring-expenses");
-			} else if (editRecurringExpense.rejected.match(action)) {
+			if (editRecurringTransaction.fulfilled.match(action)) {
+				router.replace("/recurring-transactions");
+			} else if (editRecurringTransaction.rejected.match(action)) {
 				return Alert.alert("Error", "Something went wrong.");
 			} else {
 				return Alert.alert("Error", "Something went wrong.");
@@ -103,10 +107,10 @@ export default function index() {
 
 	const handleDelete = async () => {
 		try {
-			const action = await dispatch(deleteRecurringExpense(data.id));
+			const action = await dispatch(deleteRecurringTransaction(data.id));
 
 			if (action.type.endsWith("fulfilled")) {
-				router.replace("/recurring-expenses"); // Redirect or navigate back
+				router.replace("/recurring-transactions"); // Redirect or navigate back
 			} else {
 				const errorMessage = action.payload as string;
 				Alert.alert("Error", errorMessage || "Unable to delete expense.");
@@ -117,22 +121,23 @@ export default function index() {
 	};
 
 	useEffect(() => {
-		if (recurringExpenseId !== "add") {
-			const recurringExpense = recurringExpenses.find(
-				(e: RecurringExpenseData) => e.id.toString() === recurringExpenseId
+		if (recurringTransactionId !== "add") {
+			const recurringTransaction = recurringTransactions.find(
+				(e: RecurringTransactionData) =>
+					e.id.toString() === recurringTransactionId
 			);
 			// console.log({ expense });
-			if (recurringExpense) {
+			if (recurringTransaction) {
 				setData({
-					...recurringExpense,
-					startDate: new Date(recurringExpense.startDate)
+					...recurringTransaction,
+					startDate: new Date(recurringTransaction.startDate)
 						.toISOString()
 						.slice(0, 10),
-					amount: recurringExpense.amount.toString(),
+					amount: recurringTransaction.amount.toString(),
 				});
 			}
 		}
-	}, [recurringExpenseId]);
+	}, [recurringTransactionId]);
 
 	return (
 		<SafeAreaView
@@ -152,14 +157,115 @@ export default function index() {
 					contentContainerStyle={{ flexGrow: 1 }}
 				>
 					<Header
-						route={"/recurring-expenses"}
-						text={"Set up recurring expense"}
-						{...(recurringExpenseId !== "add" && {
+						route={"/recurring-transactions"}
+						text={"Set up recurring transaction"}
+						{...(recurringTransactionId !== "add" && {
 							extremeRightIcon: "delete",
 							onPressExtremeRight: handleDelete,
 							extremeRightLoading: status === "loading",
 						})}
 					/>
+					{recurringTransactionId !== "add" ? (
+						// If transactionId is present, just show the current type
+						<View
+							style={{
+								flexDirection: "row",
+								alignItems: "center",
+								marginVertical: 24,
+								marginBottom: 16,
+								borderRadius: 8,
+								overflow: "hidden",
+							}}
+						>
+							<TouchableOpacity
+								style={{
+									width: "100%", // Full width for a single button
+									alignItems: "center",
+									justifyContent: "center",
+									backgroundColor: theme.colors.primary,
+									padding: 8,
+								}}
+								disabled // Disable the button as we don't want to allow changes
+							>
+								<Text
+									style={[
+										theme.fonts.bodyMedium,
+										{ color: theme.colors.background },
+									]}
+								>
+									{data.type === "EXPENSE" ? "Expense" : "Income"}
+								</Text>
+							</TouchableOpacity>
+						</View>
+					) : (
+						// If transactionId is not present, show the option to switch between Expense and Income
+						<View
+							style={{
+								flexDirection: "row",
+								alignItems: "center",
+								marginVertical: 24,
+								marginBottom: 16,
+								borderRadius: 8,
+								overflow: "hidden",
+							}}
+						>
+							<TouchableOpacity
+								style={{
+									width: "50%",
+									alignItems: "center",
+									justifyContent: "center",
+									backgroundColor:
+										data.type === "EXPENSE"
+											? theme.colors.primary
+											: getLighterColor(theme.colors.primary, 18),
+									padding: 8,
+								}}
+								onPress={() => {
+									setData((prevData) => ({ ...prevData, type: "EXPENSE" }));
+								}}
+							>
+								<Text
+									style={[
+										theme.fonts.bodyMedium,
+										{ color: theme.colors.background },
+									]}
+								>
+									Expense
+								</Text>
+							</TouchableOpacity>
+							<View
+								style={{
+									height: "100%",
+									backgroundColor: theme.colors.background,
+									width: 0.5,
+								}}
+							/>
+							<TouchableOpacity
+								style={{
+									width: "50%",
+									alignItems: "center",
+									justifyContent: "center",
+									backgroundColor:
+										data.type === "INCOME"
+											? theme.colors.primary
+											: getLighterColor(theme.colors.primary, 18),
+									padding: 8,
+								}}
+								onPress={() => {
+									setData((prevData) => ({ ...prevData, type: "INCOME" }));
+								}}
+							>
+								<Text
+									style={[
+										theme.fonts.bodyMedium,
+										{ color: theme.colors.background },
+									]}
+								>
+									Income
+								</Text>
+							</TouchableOpacity>
+						</View>
+					)}
 					<View style={styles.form}>
 						{/* Name */}
 						<Text

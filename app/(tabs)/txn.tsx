@@ -753,8 +753,8 @@ const index = () => {
 						style={{
 							gap: 2,
 							marginLeft: 15,
-
-							width: "100%",
+							backgroundColor: "blue",
+							width: "90%",
 						}}
 					>
 						<Text style={[theme.fonts.tinyRegular]}>Notes</Text>
@@ -772,6 +772,7 @@ const index = () => {
 								{
 									borderBottomWidth: 0,
 									width: "100%",
+									backgroundColor: "red",
 								},
 							]}
 							keyboardType="ascii-capable" // Opens numeric keypad on mobile

@@ -7,7 +7,12 @@ import {
 	Linking,
 } from "react-native";
 import React from "react";
-import { FontAwesome, Ionicons, MaterialIcons } from "@expo/vector-icons";
+import {
+	FontAwesome,
+	Ionicons,
+	MaterialCommunityIcons,
+	MaterialIcons,
+} from "@expo/vector-icons";
 import { useTheme } from "@/ThemeContext";
 import { Href, router } from "expo-router";
 import { useDispatch } from "react-redux";
@@ -94,7 +99,7 @@ export default function AllOptions() {
 			))}
 			<TouchableOpacity
 				onPress={() => {
-					router.push("/recurring-expenses" as Href);
+					router.push("/recurring-transactions" as Href);
 				}}
 				style={styles.optionButton}
 			>
@@ -108,7 +113,26 @@ export default function AllOptions() {
 					color={theme.colors.dark}
 				/>
 				<Text style={[theme.fonts.body, { color: theme.colors.text }]}>
-					Set recurring expenses
+					Set recurring transactions
+				</Text>
+			</TouchableOpacity>
+			<TouchableOpacity
+				onPress={() => {
+					router.push("/account/transfer-amount");
+				}}
+				style={styles.optionButton}
+			>
+				<MaterialCommunityIcons
+					name={"bank-transfer"}
+					size={24}
+					style={{
+						width: 28,
+						textAlign: "center",
+					}}
+					color={theme.colors.dark}
+				/>
+				<Text style={[theme.fonts.body, { color: theme.colors.text }]}>
+					Transfer funds
 				</Text>
 			</TouchableOpacity>
 			<TouchableOpacity

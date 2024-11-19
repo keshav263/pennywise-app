@@ -8,17 +8,18 @@ import {
 import React, { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/components/Header";
-import { Divider, FAB, useTheme } from "react-native-paper";
+import { Divider, FAB } from "react-native-paper";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store";
-import { RecurringExpenseData } from "@/app/reducers/useRecurringExpenseSlice";
+import { RecurringTransactionData } from "@/app/reducers/useRecurringTransactionSlice";
 import { formatBalance, getLighterColor } from "@/app/services/utils";
 import {
 	AntDesign,
 	FontAwesome5,
 	MaterialCommunityIcons,
 } from "@expo/vector-icons";
+import { useTheme } from "@/ThemeContext";
 import { CategoryData } from "@/app/reducers/useCategorySlice";
 import { AccountData } from "@/app/reducers/useAccountSlice";
 import { ScrollView } from "react-native-gesture-handler";
@@ -27,13 +28,14 @@ const { width: screenWidth } = Dimensions.get("window");
 
 export default function index() {
 	const { theme } = useTheme();
-	const { recurringExpenseId } = useLocalSearchParams();
+	const { recurringTransactionId } = useLocalSearchParams();
 
-	const recurringExpense = useSelector(
+	const recurringTransaction = useSelector(
 		(state: RootState) =>
-			state.recurringExpense.recurringExpenses.find(
-				(e: RecurringExpenseData) => e.id.toString() === recurringExpenseId
-			) as RecurringExpenseData
+			state.recurringTransaction.recurringTransactions.find(
+				(e: RecurringTransactionData) =>
+					e.id.toString() === recurringTransactionId
+			) as RecurringTransactionData
 	);
 
 	const { categories } = useSelector((state: RootState) => state.category);
@@ -44,22 +46,22 @@ export default function index() {
 	const [account, setAccount] = useState<AccountData | null>(null);
 
 	useEffect(() => {
-		if (recurringExpense) {
+		if (recurringTransaction) {
 			const foundCategory = categories.find(
-				(c) => c.id.toString() === recurringExpense.categoryId.toString()
+				(c) => c.id.toString() === recurringTransaction.categoryId.toString()
 			);
 
 			const foundAccount = accounts.find(
-				(a) => a.id.toString() === recurringExpense.accountId.toString()
+				(a) => a.id.toString() === recurringTransaction.accountId.toString()
 			);
 
 			setAccount(foundAccount || null);
 
 			setCategory(foundCategory || null); // Set category if found, otherwise null
 		}
-	}, [recurringExpense]); // Re-run the effect whenever recurringExpense changes
+	}, [recurringTransaction]); // Re-run the effect whenever recurringTransaction changes
 
-	if (!recurringExpense) {
+	if (!recurringTransaction) {
 		return <Text>Loading...</Text>; // Handle loading state
 	}
 
@@ -72,8 +74,8 @@ export default function index() {
 
 	return (
 		<SafeAreaView style={{ paddingHorizontal: horizontalPadding, flex: 1 }}>
-			<ScrollView>
-				<Header route={"/home"} text={"View recurring expense"} />
+			<ScrollView contentContainerStyle={{ flex: 1 }} style={{ flex: 1 }}>
+				<Header route={"/(tabs)/user"} text={"View recurring expense"} />
 				<View style={{ gap: 12, marginTop: 60 }}>
 					<Text
 						style={[
@@ -81,7 +83,8 @@ export default function index() {
 							{ color: theme.colors.dark, textAlign: "center" },
 						]}
 					>
-						{formatBalance(Number(recurringExpense.amount))}
+						{recurringTransaction.type === "EXPENSE" ? "-" : "+"}{" "}
+						{formatBalance(Number(recurringTransaction.amount))}
 					</Text>
 				</View>
 
@@ -158,7 +161,7 @@ export default function index() {
 						Name
 					</Text>
 					<Text style={[theme.fonts.bodyMedium, { textAlign: "left" }]}>
-						{recurringExpense.name}
+						{recurringTransaction.name}
 					</Text>
 				</View>
 
@@ -167,7 +170,7 @@ export default function index() {
 
 					<Text style={[theme.fonts.bodyMedium]}>
 						<Text style={{ textTransform: "capitalize" }}>
-							{recurringExpense.frequency.toLowerCase()}
+							{recurringTransaction.frequency.toLowerCase()}
 						</Text>
 					</Text>
 				</View>
@@ -176,14 +179,20 @@ export default function index() {
 					<Text style={[theme.fonts.captionRegular]}>Start Date</Text>
 
 					<Text style={[theme.fonts.bodyMedium]}>
-						{new Date(recurringExpense.startDate).toISOString().slice(0, 10)}
+						{new Date(recurringTransaction.startDate)
+							.toISOString()
+							.slice(0, 10)}
 					</Text>
 				</View>
 
 				<View style={{ gap: 12, marginVertical: 10 }}>
 					<Text style={[theme.fonts.captionRegular]}>Notes</Text>
 
-					<Text style={[theme.fonts.bodyMedium]}>{recurringExpense.notes}</Text>
+					<Text style={[theme.fonts.bodyMedium]}>
+						{recurringTransaction.notes?.length === 0
+							? "None"
+							: recurringTransaction.notes}
+					</Text>
 				</View>
 				<Text
 					style={[
@@ -192,21 +201,20 @@ export default function index() {
 					]}
 				>
 					This expense will next take place on{" "}
-					{new Date(recurringExpense?.nextOccurrenceDate)
+					{new Date(recurringTransaction?.nextOccurrenceDate)
 						.toISOString()
 						.slice(0, 10)}
 					.
 				</Text>
-
-				<FAB
-					icon="pencil"
-					style={[styles.fab, { backgroundColor: theme.colors.primary }]}
-					onPress={() =>
-						router.replace(`/recurring-expenses/${recurringExpenseId}`)
-					}
-					color="#fff"
-				/>
 			</ScrollView>
+			<FAB
+				icon="pencil"
+				style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+				onPress={() =>
+					router.replace(`/recurring-transactions/${recurringTransactionId}`)
+				}
+				color="#fff"
+			/>
 		</SafeAreaView>
 	);
 }

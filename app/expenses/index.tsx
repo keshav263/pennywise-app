@@ -10,7 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { RootState } from "../store";
 
-const { width: screenWidth } = Dimensions.get("window");
+const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
 export default function Index() {
 	const { expenses } = useSelector((state: RootState) => state.expense);
@@ -35,7 +35,12 @@ export default function Index() {
 					return <ExpenseItem item={item} />;
 				}}
 				ListEmptyComponent={
-					<View style={[styles.emptyContainer, { width: listWidth }]}>
+					<View
+						style={[
+							styles.emptyContainer,
+							{ width: listWidth, height: screenHeight - 104 },
+						]}
+					>
 						<Text style={{ color: "#888", marginTop: 10 }}>
 							No expenses yet
 						</Text>

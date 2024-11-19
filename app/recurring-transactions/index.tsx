@@ -9,16 +9,15 @@ import ExpenseItem from "@/components/ExpenseItem";
 import { Ionicons } from "@expo/vector-icons";
 import { Href, router } from "expo-router";
 import { AppDispatch, RootState } from "../store";
-import { getAllRecurringExpenses } from "../reducers/useRecurringExpenseSlice";
+import { getAllRecurringTransaction } from "../reducers/useRecurringTransactionSlice";
 import Toast from "react-native-root-toast";
-import RecurringExpenseItem from "@/components/RecurringExpenseItem";
+import RecurringExpenseItem from "@/components/RecurringTransactionItem";
 
-const { width: screenWidth } = Dimensions.get("window");
+const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
 export default function Index() {
-	const { recurringExpenses, status, isRecurringExpensesFetched } = useSelector(
-		(state: RootState) => state.recurringExpense
-	);
+	const { recurringTransactions, status, isRecurringTransactionsFetched } =
+		useSelector((state: RootState) => state.recurringTransaction);
 	const { theme } = useTheme();
 	const dispatch = useDispatch<AppDispatch>();
 
@@ -28,11 +27,11 @@ export default function Index() {
 
 	const getAll = useCallback(async () => {
 		try {
-			const action = await dispatch(getAllRecurringExpenses());
+			const action = await dispatch(getAllRecurringTransaction());
 
-			if (getAllRecurringExpenses.fulfilled.match(action)) {
+			if (getAllRecurringTransaction.fulfilled.match(action)) {
 				return;
-			} else if (getAllRecurringExpenses.rejected.match(action)) {
+			} else if (getAllRecurringTransaction.rejected.match(action)) {
 				Toast.show("Something went wrong. Please try again later", {
 					duration: Toast.durations.SHORT,
 					position: Toast.positions.CENTER,
@@ -51,14 +50,14 @@ export default function Index() {
 	}, []);
 
 	useEffect(() => {
-		if (!isRecurringExpensesFetched) getAll();
+		if (!isRecurringTransactionsFetched) getAll();
 	}, []);
 
 	return (
 		<SafeAreaView style={{ paddingHorizontal: horizontalPadding, flex: 1 }}>
-			<Header route={"/home"} text={"Recurring Expenses"} />
+			<Header route={"/(tabs)/user"} text={"Recurring Expenses"} />
 			<FlatList
-				data={recurringExpenses}
+				data={recurringTransactions}
 				showsVerticalScrollIndicator={false}
 				contentContainerStyle={{
 					gap: 10,
@@ -69,9 +68,14 @@ export default function Index() {
 					return <RecurringExpenseItem item={item} />;
 				}}
 				ListEmptyComponent={
-					<View style={[styles.emptyContainer, { width: listWidth }]}>
+					<View
+						style={[
+							styles.emptyContainer,
+							{ width: listWidth, height: screenHeight - 104 },
+						]}
+					>
 						<Text style={{ color: "#888", marginTop: 10 }}>
-							No recurring expenses yet
+							No recurring transactions yet
 						</Text>
 					</View>
 				}
@@ -79,7 +83,7 @@ export default function Index() {
 			<FAB
 				icon="plus"
 				style={[styles.fab, { backgroundColor: theme.colors.primary }]}
-				onPress={() => router.push("/recurring-expenses/add" as Href)}
+				onPress={() => router.push("/recurring-transactions/add" as Href)}
 				color="#fff"
 			/>
 		</SafeAreaView>

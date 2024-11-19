@@ -116,7 +116,7 @@ export default function TransferBalance() {
 					nestedScrollEnabled={true}
 					contentContainerStyle={{ flexGrow: 1 }}
 				>
-					<Header route={"/home"} text={"Transfer amount"} />
+					<Header route={"/(tabs)/user"} text={"Transfer amount"} />
 					<View style={styles.form}>
 						{/* From Account */}
 						<Text

@@ -174,33 +174,6 @@ export default function account() {
 				</View>
 			)}
 
-			<View
-				style={{
-					gap: 10,
-					marginVertical: 10,
-					paddingHorizontal: 16,
-					marginTop: 20,
-				}}
-			>
-				<View
-					style={{
-						flexDirection: "row",
-						alignItems: "center",
-						gap: 10,
-						marginBottom: 6,
-					}}
-				>
-					<FontAwesome name="cogs" size={18} style={{ width: 16 }} />
-					<Text style={[theme.fonts.body]}>Other features</Text>
-				</View>
-				<FundsItem
-					name="Transfer funds"
-					onPress={() => {
-						router.push("/account/transfer-amount");
-					}}
-				/>
-			</View>
-
 			<AccountSheet bottomSheetModalRef={bottomSheetModalRef} />
 		</SafeAreaView>
 	);

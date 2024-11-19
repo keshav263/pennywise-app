@@ -90,8 +90,8 @@ export default function Home() {
 	);
 
 	useEffect(() => {
-		console.log("Initialized currency");
 		if (!isInitialized) {
+			console.log("Initialized currency");
 			dispatch(initializeCurrency());
 		}
 	}, []);
