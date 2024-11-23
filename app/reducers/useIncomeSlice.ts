@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import {
 	AccountData,
 	addTransaction,
@@ -140,6 +140,10 @@ const incomeSlice = createSlice({
 		logout: (state) => {
 			Object.assign(state, initialState);
 		},
+		addBulkIncomes: (state, action: PayloadAction<TransactionData[]>) => {
+			console.log("Updating Incomes");
+			state.incomes = state.incomes.concat(action.payload);
+		},
 	},
 	extraReducers: (builder) => {
 		builder
@@ -198,5 +202,5 @@ const incomeSlice = createSlice({
 	},
 });
 
-export const { logout } = incomeSlice.actions;
+export const { logout, addBulkIncomes } = incomeSlice.actions;
 export default incomeSlice.reducer;

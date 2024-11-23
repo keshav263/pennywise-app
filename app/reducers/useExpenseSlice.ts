@@ -172,6 +172,28 @@ const expenseSlice = createSlice({
 	name: "expense",
 	initialState,
 	reducers: {
+		addBulkExpensesInGroup: (
+			state,
+			action: PayloadAction<TransactionData[]>
+		) => {
+			action.payload.forEach((expense) => {
+				const monthKey = expense.date.slice(0, 7); // Extract the year-month 'yyyy-mm'
+
+				// If the month group doesn't exist yet, initialize it
+				if (!state.groupedExpeneses[monthKey]) {
+					state.groupedExpeneses[monthKey] = [];
+				}
+
+				// Add the expense to the corresponding month group
+				state.groupedExpeneses[monthKey].push(expense);
+			});
+		},
+
+		addBulkExpenses: (state, action: PayloadAction<TransactionData[]>) => {
+			console.log("Updating Expenses");
+			state.expenses = state.expenses.concat(action.payload);
+		},
+
 		logout: (state) => {
 			Object.assign(state, initialState);
 		},
@@ -353,5 +375,7 @@ export const {
 	addExpenseToGroup,
 	editExpenseInGroup,
 	removeExpenseFromGroup,
+	addBulkExpenses,
+	addBulkExpensesInGroup,
 } = expenseSlice.actions;
 export default expenseSlice.reducer;

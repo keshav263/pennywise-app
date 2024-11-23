@@ -753,7 +753,7 @@ const index = () => {
 						style={{
 							gap: 2,
 							marginLeft: 15,
-							backgroundColor: "blue",
+
 							width: "90%",
 						}}
 					>
@@ -772,7 +772,6 @@ const index = () => {
 								{
 									borderBottomWidth: 0,
 									width: "100%",
-									backgroundColor: "red",
 								},
 							]}
 							keyboardType="ascii-capable" // Opens numeric keypad on mobile

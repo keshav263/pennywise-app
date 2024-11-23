@@ -8,6 +8,7 @@ import userReducer from "./reducers/useUserSlice";
 import budgetReducer from "./reducers/useBudgetSlice";
 import recurringTransactionReducer from "./reducers/useRecurringTransactionSlice";
 import settingsReducer from "./reducers/useSettingsSlice";
+import bulkTransactionReducer from "./reducers/useBulkTransactionSlice";
 
 export const store = configureStore({
 	reducer: {
@@ -20,6 +21,7 @@ export const store = configureStore({
 		user: userReducer,
 		recurringTransaction: recurringTransactionReducer,
 		settings: settingsReducer,
+		bulkTransaction: bulkTransactionReducer,
 	},
 });
 

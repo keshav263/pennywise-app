@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import axiosInstance from "../services/axios";
 import { TransactionData } from "./useExpenseSlice";
 
@@ -92,6 +92,9 @@ const categorySlice = createSlice({
 		logout: (state) => {
 			Object.assign(state, initialState);
 		},
+		setCategories: (state, action: PayloadAction<CategoryData[]>) => {
+			state.categories = action.payload;
+		},
 	},
 	extraReducers: (builder) => {
 		builder
@@ -136,5 +139,5 @@ const categorySlice = createSlice({
 	},
 });
 
-export const { logout } = categorySlice.actions;
+export const { logout, setCategories } = categorySlice.actions;
 export default categorySlice.reducer;

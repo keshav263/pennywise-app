@@ -66,7 +66,12 @@ export default function CategoryItem(props: CategoryData) {
 			>
 				<AntDesign name={props.icon} size={28} color={props.color} />
 			</View>
-			<Text style={[theme.fonts.body, { color: theme.colors.dark }]}>
+			<Text
+				style={[
+					theme.fonts.body,
+					{ color: theme.colors.dark, textAlign: "center" },
+				]}
+			>
 				{props.name}
 			</Text>
 		</TouchableOpacity>

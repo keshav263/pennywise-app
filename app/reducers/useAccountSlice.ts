@@ -151,6 +151,18 @@ const accountSlice = createSlice({
 	name: "account",
 	initialState,
 	reducers: {
+		updateAccountBalance: (state, action: PayloadAction<AccountData>) => {
+			console.log("Updating Balance");
+			const { id, balance } = action.payload;
+
+			const acc = state.accounts.find(
+				(acc) => acc.id.toString() === id.toString()
+			);
+			if (acc) {
+				acc.balance = balance.toString();
+			}
+		},
+
 		updateAccountBalanceOnTransfer: (
 			state,
 			action: PayloadAction<AccountTransferData>
@@ -339,5 +351,6 @@ export const {
 	updateTransaction,
 	logout,
 	updateAccountBalanceOnTransfer,
+	updateAccountBalance,
 } = accountSlice.actions;
 export default accountSlice.reducer;

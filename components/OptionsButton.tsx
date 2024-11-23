@@ -9,6 +9,7 @@ import {
 import React from "react";
 import {
 	FontAwesome,
+	FontAwesome6,
 	Ionicons,
 	MaterialCommunityIcons,
 	MaterialIcons,
@@ -137,12 +138,31 @@ export default function AllOptions() {
 			</TouchableOpacity>
 			<TouchableOpacity
 				onPress={() => {
+					router.push("/bulk-transactions" as Href);
+				}}
+				style={styles.optionButton}
+			>
+				<FontAwesome6
+					name={"boxes-stacked"}
+					size={24}
+					style={{
+						width: 28,
+						textAlign: "center",
+					}}
+					color={theme.colors.dark}
+				/>
+				<Text style={[theme.fonts.body, { color: theme.colors.text }]}>
+					Create bulk transactions
+				</Text>
+			</TouchableOpacity>
+			<TouchableOpacity
+				onPress={() => {
 					router.push("/user/currency" as Href);
 				}}
 				style={styles.optionButton}
 			>
 				<MaterialIcons
-					name={"currency-rupee"}
+					name={"currency-exchange"}
 					size={24}
 					style={{
 						width: 28,

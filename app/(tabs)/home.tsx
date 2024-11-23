@@ -201,6 +201,7 @@ export default function Home() {
 						width: 200,
 						height: 200,
 					}}
+					shouldPlay={true}
 					resizeMode={ResizeMode.CONTAIN}
 					isLooping
 					isMuted

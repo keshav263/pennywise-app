@@ -20,6 +20,7 @@ import { FlatList } from "react-native-gesture-handler";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store";
 import { router } from "expo-router";
+import Toast from "react-native-root-toast";
 
 interface BottomSheetProps {
 	bottomSheetModalRef: React.RefObject<BottomSheetModal>;
@@ -43,7 +44,7 @@ export default function Account(props: BottomSheetProps) {
 	>(null);
 
 	const paymentModeRef = useRef<BottomSheetModal>(null);
-	const { accounts } = useSelector((state: RootState) => state.account);
+	const { accounts, status } = useSelector((state: RootState) => state.account);
 
 	const handleSavePaymentMode = (paymentMode: string) => {
 		if (editingPaymentModeIndex !== null) {
@@ -71,7 +72,21 @@ export default function Account(props: BottomSheetProps) {
 		setData({ ...data, linkedPaymentModes: updatedPaymentModes });
 	};
 
+	const showToast = (message: string, options = {}) => {
+		Toast.show(message, {
+			duration: Toast.durations.SHORT,
+			position: Toast.positions.BOTTOM,
+			backgroundColor: "red",
+			textColor: "white",
+			...options,
+		});
+	};
+
 	const handleSave = async () => {
+		if (!data.name) {
+			showToast("Please enter a valid name");
+			return;
+		}
 		// console.log({ data });
 		if (data.id) {
 			// Editing an existing category
@@ -85,7 +100,7 @@ export default function Account(props: BottomSheetProps) {
 			);
 			if (editAccount.fulfilled.match(action)) {
 				Alert.alert("Success", "Account edited successfully");
-				router.replace("/user");
+				props.bottomSheetModalRef.current?.dismiss();
 			} else if (editAccount.rejected.match(action)) {
 				const errorMessage = action.payload as string;
 				Alert.alert("Error", errorMessage || "Something went wrong.");
@@ -102,7 +117,7 @@ export default function Account(props: BottomSheetProps) {
 			);
 			if (createAccount.fulfilled.match(action)) {
 				Alert.alert("Success", "Account added successfully");
-				router.replace("/user");
+				props.bottomSheetModalRef.current?.dismiss();
 			} else if (createAccount.rejected.match(action)) {
 				const errorMessage = action.payload as string;
 				Alert.alert("Error", errorMessage || "Something went wrong.");
@@ -321,7 +336,7 @@ export default function Account(props: BottomSheetProps) {
 							style={{ marginTop: 12 }}
 						/>
 						<Button
-							loading={false}
+							loading={status === "loading"}
 							onPress={handleSave}
 							style={{ position: "absolute", right: 0, bottom: 40 }}
 							text="Save"

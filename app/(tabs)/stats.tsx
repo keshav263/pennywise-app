@@ -177,7 +177,7 @@ export default function Stats() {
 					}}
 				>
 					<Text style={[theme.fonts.bodyMedium, { color: "#fff" }]}>
-						Balance
+						Net Saved
 					</Text>
 					<Text style={[theme.fonts.bodyMedium, { color: "#fff" }]}>
 						{formatBalance(balance)}

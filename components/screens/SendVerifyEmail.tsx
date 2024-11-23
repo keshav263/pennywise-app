@@ -48,6 +48,18 @@ export default function SendVerifyEmail() {
 				Please verify your email address to access all features. Don't forget to
 				check your spam!
 			</Text>
+			<Text
+				style={[
+					theme.fonts.subtitle,
+					{
+						color: theme.colors.primary,
+						textAlign: "center",
+						paddingBottom: 20,
+					},
+				]}
+			>
+				Already verified? Restart the app
+			</Text>
 			<Button
 				text="Verify now"
 				onPress={handleSendEmail}
