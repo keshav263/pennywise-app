@@ -13,6 +13,12 @@ import { Provider } from "react-redux";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { RootSiblingParent } from "react-native-root-siblings";
+import MobileAds from "react-native-google-mobile-ads";
+import {
+	getTrackingPermissionsAsync,
+	PermissionStatus,
+	requestTrackingPermissionsAsync,
+} from "expo-tracking-transparency";
 
 export const unstable_settings = {
 	// Ensure that reloading on `/modal` keeps a back button present.
@@ -44,6 +50,26 @@ export default function RootLayout() {
 			SplashScreen.hideAsync();
 		}
 	}, [loaded]);
+
+	useEffect(() => {
+		const initializeAdMob = async () => {
+			try {
+				// Get tracking permissions
+				const { status } = await getTrackingPermissionsAsync();
+				if (status === PermissionStatus.UNDETERMINED) {
+					await requestTrackingPermissionsAsync();
+				}
+
+				// Initialize AdMob
+				const adapterStatuses = await MobileAds().initialize();
+				console.log("AdMob initialized:", adapterStatuses);
+			} catch (error) {
+				console.error("Error initializing AdMob:", error);
+			}
+		};
+
+		initializeAdMob();
+	}, []);
 
 	if (!loaded) {
 		return null;

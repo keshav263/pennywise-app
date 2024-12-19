@@ -12,6 +12,7 @@ import { AppDispatch, RootState } from "../store";
 import { getAllRecurringTransaction } from "../reducers/useRecurringTransactionSlice";
 import Toast from "react-native-root-toast";
 import RecurringExpenseItem from "@/components/RecurringTransactionItem";
+import RecurringTxnListAd from "@/components/advertisements/RecurringTxnListAd";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
@@ -53,11 +54,24 @@ export default function Index() {
 		if (!isRecurringTransactionsFetched) getAll();
 	}, []);
 
+	const interleaveAds = (data: any[]) => {
+		const dataWithAds: any[] = [];
+		data.forEach((item, index) => {
+			dataWithAds.push({ type: "recurring", item });
+			if ((index + 1) % 2 === 0) {
+				dataWithAds.push({ type: "ad" });
+			}
+		});
+		return dataWithAds;
+	};
+
+	const dataWithAds = interleaveAds(recurringTransactions);
+
 	return (
 		<SafeAreaView style={{ paddingHorizontal: horizontalPadding, flex: 1 }}>
 			<Header route={"/(tabs)/user"} text={"Recurring Expenses"} />
 			<FlatList
-				data={recurringTransactions}
+				data={dataWithAds}
 				showsVerticalScrollIndicator={false}
 				contentContainerStyle={{
 					gap: 10,
@@ -65,7 +79,12 @@ export default function Index() {
 					paddingBottom: 40,
 				}}
 				renderItem={({ item }) => {
-					return <RecurringExpenseItem item={item} />;
+					if (item.type === "recurring") {
+						return <RecurringExpenseItem item={item.item} />;
+					} else if (item.type === "ad") {
+						return <RecurringTxnListAd />;
+					}
+					return null;
 				}}
 				ListEmptyComponent={
 					<View

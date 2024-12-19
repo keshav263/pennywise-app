@@ -16,6 +16,7 @@ import AllOptions from "@/components/OptionsButton";
 import { useSelector } from "react-redux";
 import { RootState } from "../store";
 import { Href, router } from "expo-router";
+import ProfileAd from "@/components/advertisements/ProfileAd";
 
 export default function user() {
 	const { theme } = useTheme();
@@ -79,6 +80,7 @@ export default function user() {
 					</View>
 				</View>
 				<Divider style={{ marginVertical: 24 }} />
+
 				<Text
 					style={[
 						theme.fonts.bodyMedium,
@@ -145,7 +147,8 @@ export default function user() {
 					)}
 				</View>
 
-				<Divider style={{ marginVertical: 24 }} />
+				<Divider style={{ marginVertical: 24, marginBottom: 12 }} />
+				<ProfileAd />
 				<Text
 					style={[
 						theme.fonts.bodyMedium,

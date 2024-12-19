@@ -20,6 +20,7 @@ import SendVerifyEmail from "@/components/screens/SendVerifyEmail";
 import { CategorizedTransaction } from "../reducers/useCategorySlice";
 import CategorisedTransactionItem from "@/components/CategorisedTransactionItem";
 import { TransactionData } from "../reducers/useExpenseSlice";
+import StatsListAd from "@/components/advertisements/StatsListAd";
 
 export default function Stats() {
 	const { theme } = useTheme();
@@ -143,6 +144,18 @@ export default function Stats() {
 
 		return acc;
 	}, [filteredIncomes, filteredExpenses, categories]);
+
+	// Insert StatsListAdd after every third item
+	const dataWithStatsListAdd = useMemo(() => {
+		const result: any = [];
+		Object.values(categorizedTransactions).forEach((item, index) => {
+			result.push(item); // Push the categorized transaction item
+			if ((index + 1) % 3 === 0) {
+				result.push(<StatsListAd key={`stats-add-${index}`} />); // Add StatsListAdd after every 3rd item
+			}
+		});
+		return result;
+	}, [categorizedTransactions]);
 
 	if (!emailVerified) {
 		return <SendVerifyEmail />;
@@ -273,7 +286,7 @@ export default function Stats() {
 	return (
 		<SafeAreaView>
 			<FlatList
-				data={Object.values(categorizedTransactions)}
+				data={dataWithStatsListAdd}
 				contentContainerStyle={{
 					marginTop: 0,
 					gap: 12,
@@ -281,8 +294,14 @@ export default function Stats() {
 					paddingBottom: 20,
 				}}
 				ListHeaderComponent={renderHeader}
-				keyExtractor={(item) => `${item.category.id}`}
-				renderItem={({ item }) => <CategorisedTransactionItem item={item} />}
+				keyExtractor={(item, index) => `${item.category?.id} - ${index}`}
+				renderItem={({ item }) =>
+					React.isValidElement(item) ? (
+						item // Render StatsListAdd directly
+					) : (
+						<CategorisedTransactionItem item={item} />
+					)
+				}
 			/>
 		</SafeAreaView>
 	);

@@ -36,6 +36,7 @@ import { Href, router } from "expo-router";
 import { formatBalance } from "../services/utils";
 import SendVerifyEmail from "@/components/screens/SendVerifyEmail";
 import FundsItem from "@/components/FundsItem";
+import AccountListAd from "@/components/advertisements/AccountListAd";
 
 export default function account() {
 	const { theme } = useTheme();
@@ -173,6 +174,9 @@ export default function account() {
 					})}
 				</View>
 			)}
+			<View style={{ marginTop: 10 }}>
+				<AccountListAd />
+			</View>
 
 			<AccountSheet bottomSheetModalRef={bottomSheetModalRef} />
 		</SafeAreaView>

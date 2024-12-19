@@ -11,6 +11,7 @@ import ExpenseItem from "@/components/ExpenseItem";
 import { getAllIncome } from "../reducers/useIncomeSlice";
 import IncomeItem from "@/components/IncomeItem";
 import { router } from "expo-router";
+import IncomeListAd from "@/components/advertisements/IncomeListAd";
 
 const { width: screenWidth } = Dimensions.get("window");
 
@@ -23,15 +24,33 @@ export default function index() {
 	const horizontalPadding = 16;
 	const listWidth = screenWidth - horizontalPadding * 2;
 
+	const interleaveAds = (data: any[]) => {
+		const dataWithAds: any[] = [];
+		data.forEach((item, index) => {
+			dataWithAds.push({ type: "income", item });
+			if ((index + 1) % 5 === 0) {
+				dataWithAds.push({ type: "ad" });
+			}
+		});
+		return dataWithAds;
+	};
+
+	const dataWithAds = interleaveAds(incomes);
+
 	return (
 		<SafeAreaView style={{ paddingHorizontal: 16, flex: 1 }}>
 			<Header route={"/home"} text={"Incomes"} />
 			<FlatList
-				data={incomes}
+				data={dataWithAds}
 				showsVerticalScrollIndicator={false}
 				contentContainerStyle={{ gap: 10, paddingTop: 20, paddingBottom: 40 }}
 				renderItem={({ item }) => {
-					return <IncomeItem item={item} />;
+					if (item.type === "income") {
+						return <IncomeItem item={item.item} />;
+					} else if (item.type === "ad") {
+						return <IncomeListAd />;
+					}
+					return null;
 				}}
 				ListEmptyComponent={
 					<View style={[styles.emptyContainer, { width: listWidth }]}>

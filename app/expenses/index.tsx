@@ -1,6 +1,7 @@
+// Index.tsx
 import React from "react";
 import { View, Text, FlatList, StyleSheet, Dimensions } from "react-native";
-import { ActivityIndicator, FAB } from "react-native-paper";
+import { FAB } from "react-native-paper";
 import { useSelector } from "react-redux";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/ThemeContext";
@@ -9,6 +10,7 @@ import ExpenseItem from "@/components/ExpenseItem";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { RootState } from "../store";
+import ExpenseListAd from "@/components/advertisements/ExpenseListAd";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
@@ -20,11 +22,25 @@ export default function Index() {
 	const horizontalPadding = 16;
 	const listWidth = screenWidth - horizontalPadding * 2;
 
+	// Function to insert ads after every 5 items
+	const interleaveAds = (data: any[]) => {
+		const dataWithAds: any[] = [];
+		data.forEach((item, index) => {
+			dataWithAds.push({ type: "expense", item });
+			if ((index + 1) % 5 === 0) {
+				dataWithAds.push({ type: "ad" });
+			}
+		});
+		return dataWithAds;
+	};
+
+	const dataWithAds = interleaveAds(expenses);
+
 	return (
 		<SafeAreaView style={{ paddingHorizontal: horizontalPadding, flex: 1 }}>
 			<Header route={"/home"} text={"Expenses"} />
 			<FlatList
-				data={expenses}
+				data={dataWithAds}
 				showsVerticalScrollIndicator={false}
 				contentContainerStyle={{
 					gap: 10,
@@ -32,7 +48,12 @@ export default function Index() {
 					paddingBottom: 40,
 				}}
 				renderItem={({ item }) => {
-					return <ExpenseItem item={item} />;
+					if (item.type === "expense") {
+						return <ExpenseItem item={item.item} />;
+					} else if (item.type === "ad") {
+						return <ExpenseListAd />;
+					}
+					return null;
 				}}
 				ListEmptyComponent={
 					<View
