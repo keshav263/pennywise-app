@@ -1,0 +1,39 @@
+import { View } from "react-native";
+import * as Device from "expo-device";
+import React, { useState } from "react";
+import {
+	BannerAd,
+	BannerAdSize,
+	TestIds,
+} from "react-native-google-mobile-ads";
+
+const androidAdmobBanner = "ca-app-pub-6263272825990039/3845061068";
+const productionID = Device.osName === "Android" ? androidAdmobBanner : "";
+
+const TxnPageAd = () => {
+	const [isAdLoaded, setIsAdLoaded] = useState<boolean>(false);
+
+	return (
+		<View
+			style={{
+				width: "100%",
+				height: 80,
+				borderRadius: 20,
+				alignItems: "center",
+				justifyContent: "center",
+				marginVertical: 5,
+			}}
+		>
+			<BannerAd
+				unitId={__DEV__ ? TestIds.BANNER : productionID}
+				size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+				requestOptions={{
+					requestNonPersonalizedAdsOnly: true,
+				}}
+				onAdLoaded={() => setIsAdLoaded(true)}
+			/>
+		</View>
+	);
+};
+
+export default TxnPageAd;

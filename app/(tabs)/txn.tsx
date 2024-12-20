@@ -43,6 +43,7 @@ import {
 	getBudgetForCategoryAndMonth,
 	getTotalSpent,
 } from "../services/budgetUtils";
+import TxnPageAd from "@/components/advertisements/TxnPageAd";
 
 const index = () => {
 	const { transactionId, transactionType } = useLocalSearchParams();
@@ -779,6 +780,7 @@ const index = () => {
 					</View>
 				</View>
 			</View>
+			<TxnPageAd />
 			<Button
 				loading={expenseStatus === "loading" || incomeStatus === "loading"}
 				style={{
