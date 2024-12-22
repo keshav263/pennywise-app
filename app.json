@@ -68,8 +68,13 @@
 				"foregroundImage": "./assets/images/adaptive-icon.png",
 				"backgroundColor": "#757AB6"
 			},
-			"permissions": ["android.permission.RECORD_AUDIO"],
-			"package": "com.arctiq.pennywise"
+			"blockedPermissions": [
+				"android.permission.READ_MEDIA_IMAGES",
+				"android.permission.READ_MEDIA_VIDEO"
+			],
+			"permissions": ["com.google.android.gms.permission.AD_ID"],
+			"package": "com.arctiq.pennywise",
+			"googleServicesFile": "./google-services.json"
 		},
 
 		"web": {
@@ -90,8 +95,11 @@
 				{
 					"android": {
 						"enableProguardInReleaseBuilds": true,
-						"extraProguardRules": "-keep public class com.horcrux.svg.** {*;}",
-						"allowBackup": false
+						"allowBackup": false,
+						"extraProguardRules": "-keep public class com.horcrux.svg.** {*;}\n-dontwarn android.media.LoudnessCodecController$OnLoudnessCodecUpdateListener\n-dontwarn android.media.LoudnessCodecController\n-keep class com.google.android.gms.internal.consent_sdk.** { *; }"
+					},
+					"ios": {
+						"useFrameworks": "static"
 					}
 				}
 			],
@@ -99,6 +107,7 @@
 				"react-native-google-mobile-ads",
 				{
 					"androidAppId": "ca-app-pub-6263272825990039~7228636834",
+					"delayAppMeasurementInit": true,
 					"userTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you.",
 					"skAdNetworkItems": [
 						"cstr6suwn9.skadnetwork",
@@ -145,8 +154,7 @@
 						"3qcr597p9d.skadnetwork"
 					]
 				}
-			],
-			"expo-tracking-transparency"
+			]
 		],
 		"experiments": {
 			"typedRoutes": true

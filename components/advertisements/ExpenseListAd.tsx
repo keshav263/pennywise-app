@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { AppState, View } from "react-native";
 import * as Device from "expo-device";
 import React, { useState } from "react";
 import {
@@ -6,12 +6,17 @@ import {
 	BannerAdSize,
 	TestIds,
 } from "react-native-google-mobile-ads";
+import { useSelector } from "react-redux";
+import { RootState } from "@/app/store";
 
 const androidAdmobBanner = "ca-app-pub-6263272825990039/8889202867";
 const productionID = Device.osName === "Android" ? androidAdmobBanner : "";
 
 const ExpenseListAd = () => {
 	const [isAdLoaded, setIsAdLoaded] = useState<boolean>(false);
+	const consentStatus = useSelector(
+		(state: RootState) => state.consent.consentStatus
+	);
 
 	return (
 		<View
@@ -29,7 +34,7 @@ const ExpenseListAd = () => {
 				unitId={__DEV__ ? TestIds.BANNER : productionID}
 				size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
 				requestOptions={{
-					requestNonPersonalizedAdsOnly: true,
+					requestNonPersonalizedAdsOnly: !consentStatus,
 				}}
 				onAdLoaded={() => setIsAdLoaded(true)}
 			/>

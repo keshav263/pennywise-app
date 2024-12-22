@@ -3,17 +3,27 @@ import { PaperProvider } from "react-native-paper";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import "react-native-reanimated";
 import { ThemeProvider, useTheme } from "@/ThemeContext";
 import { View } from "react-native";
 export { ErrorBoundary } from "expo-router";
-import { store } from "./store";
+import { AppDispatch, store } from "./store";
 import { Provider } from "react-redux";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { RootSiblingParent } from "react-native-root-siblings";
-import MobileAds from "react-native-google-mobile-ads";
+import {
+	setConsentStatus as setCs,
+	setLoadingStatus,
+} from "./reducers/useConsentSlice";
+
+import MobileAds, {
+	AdsConsent,
+	AdsConsentDebugGeography,
+	AdsConsentStatus,
+	MaxAdContentRating,
+} from "react-native-google-mobile-ads";
 import {
 	getTrackingPermissionsAsync,
 	PermissionStatus,
@@ -21,11 +31,9 @@ import {
 } from "expo-tracking-transparency";
 
 export const unstable_settings = {
-	// Ensure that reloading on `/modal` keeps a back button present.
 	initialRouteName: "(tabs)",
 };
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -40,6 +48,12 @@ export default function RootLayout() {
 		...FontAwesome.font,
 	});
 
+	const [consentStatus, setConsentStatus] = useState<AdsConsentStatus>(
+		AdsConsentStatus.UNKNOWN
+	);
+	const [canRequestAds, setCanRequestAds] = useState(false);
+	const [isLoading, setIsLoading] = useState(true);
+
 	// Expo Router uses Error Boundaries to catch errors in the navigation tree.
 	useEffect(() => {
 		if (error) throw error;
@@ -52,24 +66,77 @@ export default function RootLayout() {
 	}, [loaded]);
 
 	useEffect(() => {
+		const initAdsConsent = async () => {
+			try {
+				// await AdsConsent.requestInfoUpdate({
+				// 	debugGeography: AdsConsentDebugGeography.EEA,
+				// 	testDeviceIdentifiers: ["db4c0a62dd39cb23"],
+				// });
+				// console.log(await AdsConsent.getGdprApplies());
+
+				const consentInfo = await AdsConsent.getConsentInfo();
+				console.log(JSON.stringify(consentInfo, null, 2));
+				setConsentStatus(consentInfo.status);
+
+				if (consentInfo.status === AdsConsentStatus.REQUIRED) {
+					const result = await AdsConsent.gatherConsent();
+					console.log(result);
+					setCanRequestAds(result.canRequestAds);
+				} else if (consentInfo.status === AdsConsentStatus.OBTAINED) {
+					const result = await AdsConsent.gatherConsent();
+					console.log(result);
+					setCanRequestAds(result.canRequestAds);
+				}
+
+				if (canRequestAds) {
+					await MobileAds().initialize();
+				}
+			} catch (error) {
+				console.error("Error initializing Ads Consent:", error);
+			} finally {
+				setIsLoading(false);
+			}
+		};
+
+		const handleATT = async () => {
+			const { status } = await getTrackingPermissionsAsync();
+			if (status !== PermissionStatus.GRANTED) {
+				await requestTrackingPermissionsAsync();
+			}
+		};
+
+		initAdsConsent();
+		handleATT();
+	}, [canRequestAds]);
+
+	useEffect(() => {
 		const initializeAdMob = async () => {
 			try {
-				// Get tracking permissions
 				const { status } = await getTrackingPermissionsAsync();
 				if (status === PermissionStatus.UNDETERMINED) {
 					await requestTrackingPermissionsAsync();
 				}
 
-				// Initialize AdMob
-				const adapterStatuses = await MobileAds().initialize();
-				console.log("AdMob initialized:", adapterStatuses);
+				if (!canRequestAds) {
+					MobileAds()
+						.setRequestConfiguration({
+							tagForUnderAgeOfConsent: false,
+							maxAdContentRating: MaxAdContentRating.G,
+						})
+						.then(() => {
+							MobileAds().initialize();
+						});
+				} else {
+					const adapterStatuses = await MobileAds().initialize();
+					console.log("AdMob initialized:", adapterStatuses);
+				}
 			} catch (error) {
 				console.error("Error initializing AdMob:", error);
 			}
 		};
 
 		initializeAdMob();
-	}, []);
+	}, [canRequestAds]);
 
 	if (!loaded) {
 		return null;
@@ -80,9 +147,12 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
 	return (
-		<ThemeProvider>
-			<ThemedApp />
-		</ThemeProvider>
+		<Provider store={store}>
+			{/* Ensure Provider wraps the entire app */}
+			<ThemeProvider>
+				<ThemedApp />
+			</ThemeProvider>
+		</Provider>
 	);
 }
 
@@ -91,21 +161,19 @@ function ThemedApp() {
 
 	return (
 		<RootSiblingParent>
-			<Provider store={store}>
-				<PaperProvider theme={theme}>
-					<GestureHandlerRootView style={{ flex: 1 }}>
-						<BottomSheetModalProvider>
-							<View style={{ flex: 1, backgroundColor: "#757AB6" }}>
-								<Stack
-									screenOptions={{
-										headerShown: false,
-									}}
-								></Stack>
-							</View>
-						</BottomSheetModalProvider>
-					</GestureHandlerRootView>
-				</PaperProvider>
-			</Provider>
+			<PaperProvider theme={theme}>
+				<GestureHandlerRootView style={{ flex: 1 }}>
+					<BottomSheetModalProvider>
+						<View style={{ flex: 1, backgroundColor: "#757AB6" }}>
+							<Stack
+								screenOptions={{
+									headerShown: false,
+								}}
+							></Stack>
+						</View>
+					</BottomSheetModalProvider>
+				</GestureHandlerRootView>
+			</PaperProvider>
 		</RootSiblingParent>
 	);
 }

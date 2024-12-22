@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "223134994850",
+    "project_id": "pennywise-d3877",
+    "storage_bucket": "pennywise-d3877.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:223134994850:android:ebeb663f739b9c5aed22fb",
+        "android_client_info": {
+          "package_name": "com.arctiq.pennywise"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBkElulkwKUi3R2HLnNZE6OEFn2QITcZXs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
