@@ -9,7 +9,7 @@ export interface RecurringTransactionData {
 	accountId: number;
 	startDate: string;
 	nextOccurrenceDate?: string;
-	endDate?: string;
+	endDate: string;
 	frequency: "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY"; // Restricts frequency to specific values
 	notes?: string;
 	type: "EXPENSE" | "INCOME"; // Restricts type to either EXPENSE or INCOME

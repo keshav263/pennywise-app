@@ -107,6 +107,7 @@
 				"react-native-google-mobile-ads",
 				{
 					"androidAppId": "ca-app-pub-6263272825990039~7228636834",
+					"iosAppId": "ca-app-pub-626327282599",
 					"delayAppMeasurementInit": true,
 					"userTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you.",
 					"skAdNetworkItems": [
@@ -167,5 +168,10 @@
 				"projectId": "8f007efc-7fb3-494a-8a4e-fb6de8a58f05"
 			}
 		}
+	},
+	"react-native-google-mobile-ads": {
+		"android_app_id": "ca-app-pub-6263272825990039~7228636834",
+		"delay_app_measurement_init": true,
+		"user_tracking_usage_description": "This identifier will be used to deliver personalized ads to you."
 	}
 }

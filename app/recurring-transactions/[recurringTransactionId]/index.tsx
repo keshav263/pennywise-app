@@ -43,6 +43,8 @@ export default function index() {
 	const dispatch = useDispatch<AppDispatch>();
 	const [showDatePicker, setShowDatePicker] = useState(false);
 
+	const [isStartDate, setIsStartDate] = useState(true); // Add this to track which date is being edited
+
 	const [data, setData] = useState<RecurringTransactionData>({
 		name: "",
 		startDate: new Date().toISOString().slice(0, 10),
@@ -74,6 +76,15 @@ export default function index() {
 			value: Number(category.id),
 		})
 	);
+
+	const handleConfirm = (date: Date) => {
+		setShowDatePicker(false);
+		if (isStartDate) {
+			setData({ ...data, startDate: date.toISOString().slice(0, 10) });
+		} else {
+			setData({ ...data, endDate: date.toISOString().slice(0, 10) });
+		}
+	};
 
 	const handleSave = async () => {
 		try {
@@ -131,6 +142,9 @@ export default function index() {
 				setData({
 					...recurringTransaction,
 					startDate: new Date(recurringTransaction.startDate)
+						.toISOString()
+						.slice(0, 10),
+					endDate: new Date(recurringTransaction.endDate)
 						.toISOString()
 						.slice(0, 10),
 					amount: recurringTransaction.amount.toString(),
@@ -304,7 +318,35 @@ export default function index() {
 							placeholder="YYYY-MM-DD"
 							mode="outlined"
 							value={data.startDate}
-							onPress={() => setShowDatePicker(true)}
+							onPress={() => {
+								setIsStartDate(true);
+								setShowDatePicker(true);
+							}}
+							style={{ backgroundColor: theme.colors.background }}
+							outlineStyle={{
+								borderRadius: 12,
+								borderColor: theme.colors.lightGreyTint,
+							}}
+						/>
+
+						{/* End Date */}
+						<Text
+							style={[
+								theme.fonts.h6Medium,
+								{ marginVertical: 10, marginTop: 20 },
+							]}
+						>
+							End Date
+						</Text>
+
+						<TextInput
+							placeholder="YYYY-MM-DD"
+							mode="outlined"
+							value={data.endDate}
+							onPress={() => {
+								setIsStartDate(false);
+								setShowDatePicker(true);
+							}}
 							style={{ backgroundColor: theme.colors.background }}
 							outlineStyle={{
 								borderRadius: 12,
@@ -496,13 +538,7 @@ export default function index() {
 					<DateTimePickerModal
 						isVisible={showDatePicker}
 						mode="date"
-						onConfirm={(selectedDate: Date) => {
-							setData({
-								...data,
-								startDate: selectedDate.toISOString().slice(0, 10),
-							});
-							setShowDatePicker(false);
-						}}
+						onConfirm={handleConfirm}
 						onCancel={() => setShowDatePicker(false)}
 					/>
 				</ScrollView>

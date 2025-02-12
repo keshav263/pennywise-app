@@ -128,7 +128,7 @@ export const loginUser = createAsyncThunk(
 			console.log(response.data);
 			return response.data; // Assuming the response returns user details including token
 		} catch (error: any) {
-			// console.log(error);
+			console.log(error);
 			return thunkAPI.rejectWithValue(error.response.data.message);
 		}
 	}
